@@ -46,6 +46,7 @@ public class ShortcutsActivity extends Activity {
 
         // set theme without action bar
         AndroidSettings.setTheme(this, true);
+        com.ekodomo.urlchecker.utilities.methods.LocaleUtils.setLocale(this);
         getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
         waitForFocus(0);

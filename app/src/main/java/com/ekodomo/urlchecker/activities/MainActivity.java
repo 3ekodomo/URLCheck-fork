@@ -1,12 +1,19 @@
 package com.ekodomo.urlchecker.activities;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import com.ekodomo.urlchecker.R;
@@ -87,6 +94,47 @@ public class MainActivity extends Activity {
         PackageUtils.startActivity(new Intent(Intent.ACTION_VIEW,
                 Uri.parse(getString(R.string.sample_url))
         ).setPackage(getPackageName()), R.string.toast_noApp, this);
+    }
+
+    public void openCheckUrl(View view) {
+        int pad = Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics()));
+        FrameLayout container = new FrameLayout(this);
+        container.setPadding(pad, pad / 2, pad, 0);
+
+        EditText input = new EditText(this);
+        input.setHint(R.string.hint_enterUrl);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setSingleLine(false);
+        container.addView(input);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_checkUrlTitle)
+                .setView(container)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String raw = input.getText().toString().trim();
+                    if (raw.isEmpty()) return;
+                    if (!raw.contains("://")) raw = "https://" + raw;
+                    PackageUtils.startActivity(
+                            new Intent(Intent.ACTION_VIEW, Uri.parse(raw)).setPackage(getPackageName()),
+                            R.string.toast_noApp,
+                            this
+                    );
+                })
+                .setNeutralButton(R.string.btn_paste, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
+                CharSequence clip = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
+                if (clip != null) {
+                    input.setText(clip.toString().trim());
+                    input.setSelection(input.length());
+                }
+            }
+        });
     }
 
     public void aboutToast(View view) {

@@ -8,10 +8,36 @@
         android:id="@+id/text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/mBlocker_blocked"
-        android:textColor="@android:color/white"
         android:background="@color/bad"
-        android:padding="8dp"/>
+        android:gravity="center"
+        android:padding="8dp"
+        android:text="@string/mBlocker_blocked"
+        android:textColor="@android:color/white" />
+
+    <LinearLayout
+        android:id="@+id/blocker_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btn_blocker_close"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="0dp"
+            android:text="@string/mBlocker_close" />
+
+        <Button
+            android:id="@+id/btn_blocker_allow"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="0dp"
+            android:text="@string/mBlocker_allow" />
+    </LinearLayout>
 
 </LinearLayout>

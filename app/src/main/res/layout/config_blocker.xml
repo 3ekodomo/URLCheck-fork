@@ -9,6 +9,13 @@
         android:layout_height="wrap_content"
         android:text="@string/mBlocker_desc" />
 
+    <Switch
+        android:id="@+id/blocker_ask"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/mBlocker_askBeforeClose" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,7 +27,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="top|start"
-        android:minLines="3"
-        android:inputType="textMultiLine" />
+        android:hint="@string/mBlocker_rulesHint"
+        android:inputType="textMultiLine"
+        android:minLines="3" />
 
 </LinearLayout>

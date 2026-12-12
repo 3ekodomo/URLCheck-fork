@@ -229,8 +229,9 @@ public class MainDialog extends Activity {
         ll_drawer = findViewById(R.id.drawer);
         ll_drawer.setVisibility(View.GONE);
 
-        // set width
+        // set width and window options
         AndroidUtils.setActivityWidth(WIDTH_PREF(this).get(), this);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyWindowOptions(this);
 
         // Apply overall interface edge/border to the dialog window.
         AndroidUtils.setOverallInterfaceStyle(this);
@@ -315,8 +316,10 @@ public class MainDialog extends Activity {
             var ll = drawer ? ll_drawer : ll_main;
             if (layoutId >= 0) {
 
-                // separator if necessary
-                if (ll_main.getChildCount() != 0) views.add(addSeparator(ll));
+                // separator if necessary (only when element cards don't have custom card spacing/borders)
+                if (ll.getChildCount() != 0 && !com.ekodomo.urlchecker.utilities.DialogCustomization.hasCustomElementStyle(this)) {
+                    views.add(addSeparator(ll));
+                }
 
                 ViewGroup parent;
                 // set module block

@@ -487,4 +487,71 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="dialog_exportImportTitle">Export / Import Customisation JSON</string>
     <string name="toast_invalidJson">Invalid JSON format</string>
     <string name="toast_customisationApplied">Customisation applied successfully</string>
+
+    <string name="hdr_elementAppearance">Element appearance</string>
+    <string name="hdr_overallInterface">Overall interface</string>
+    <string name="txt_element_border_width">Element border width:</string>
+    <string name="txt_element_spacing">Element spacing:</string>
+    <string name="txt_overall_bg_color">Dialog background colour (hex, current theme):</string>
+    <string name="btn_previewDialog">Preview Dialog</string>
+    <string name="btn_uiPresets">UI Presets</string>
+    <string name="btn_resetCustomisation">Reset UI Customisation</string>
+    <string name="btn_resetDefault">Default</string>
+    <string name="dialog_resetUiTitle">Reset UI Customisation</string>
+    <string name="dialog_resetUiMsg">Reset all edges, borders, spacing, and theme colours back to defaults?</string>
+    <string name="toast_customisationReset">UI customisation reset to defaults</string>
+    <string name="preset_native">Default (Native)</string>
+    <string name="preset_modern">Modern Rounded Cards</string>
+    <string name="preset_sharp">Crisp Minimal (Sharp)</string>
+    <string name="preset_glass">Soft Translucent</string>
+    <string name="preset_contrast">High Contrast</string>
+    <string name="hint_searchModules">Search modules…</string>
+    <string name="btn_checkUrl">Check custom URL</string>
+    <string name="dialog_checkUrlTitle">Check URL</string>
+    <string name="hint_enterUrl">https://example.com</string>
+    <string name="btn_paste">Paste</string>
+    <string name="mInput_punycode">Decoded IDN host: %s</string>
+    <string name="toast_copied">Copied to clipboard</string>
+
+    <!-- Settings sections & new window/dialog controls -->
+    <string name="hdr_livePreview">Live preview</string>
+    <string name="hdr_setupLinks">Setup &amp; default browser</string>
+    <string name="hdr_themeWindow">Theme &amp; window</string>
+    <string name="hdr_behavior">Behavior &amp; dialog</string>
+    <string name="hdr_toolsBackup">Customisation &amp; backup</string>
+    <string name="txt_dialogPosition">Dialog position:</string>
+    <string name="spin_pos_center">Center</string>
+    <string name="spin_pos_bottom">Bottom</string>
+    <string name="spin_pos_top">Top</string>
+    <string name="txt_dialogDim">Background dim:</string>
+    <string name="txt_dimDefault">Default</string>
+    <string name="txt_closeOnOutsideTap">Tap outside dialog to dismiss</string>
+    <string name="txt_element_padding">Element inner padding:</string>
+    <string name="err_invalidHex">Use #RRGGBB or #AARRGGBB</string>
+    <string name="preview_sample_url">https://example.com/article</string>
+    <string name="preview_sample_status">Clean HTTPS link</string>
+    <string name="preview_sample_open">Open in Browser</string>
+
+    <!-- Link Security module -->
+    <string name="mSec_name">Link Security</string>
+    <string name="mSec_desc">Offline safety checks: warns on unencrypted HTTP (with HTTPS upgrade), @ userinfo spoofing, raw IP hosts, unusual ports, punycode/IDN domains, and nested URLs.</string>
+    <string name="mSec_upgradeHttps">Upgrade to HTTPS</string>
+    <string name="mSec_httpWarning">Unencrypted HTTP connection</string>
+    <string name="mSec_userinfoWarning">Contains \'@\' userinfo — real host: %s</string>
+    <string name="mSec_ipWarning">Raw IP host: %s</string>
+    <string name="mSec_portWarning">Non-standard port: %d</string>
+    <string name="mSec_idnWarning">Decoded IDN host: %s</string>
+    <string name="mSec_nestedUrl">Nested URL detected inside link</string>
+    <string name="mSec_extractUrl">Extract inner URL</string>
+    <string name="mSec_cfgHttp">Warn on HTTP &amp; offer HTTPS upgrade</string>
+    <string name="mSec_cfgSpoof">Warn on \'@\' userinfo, IP hosts &amp; unusual ports</string>
+    <string name="mSec_cfgIdn">Warn on punycode / IDN domains</string>
+    <string name="mSec_cfgNested">Detect &amp; extract nested URLs</string>
+    <string name="auto_upgradeHttps">Upgrade HTTP to HTTPS</string>
+
+    <!-- Blocker enhancements -->
+    <string name="mBlocker_askBeforeClose">Show warning with Allow option instead of closing immediately</string>
+    <string name="mBlocker_close">Close</string>
+    <string name="mBlocker_allow">Open anyway</string>
+    <string name="mBlocker_rulesHint">One wildcard rule per line (e.g. *doubleclick.net*). Lines starting with # are ignored.</string>
 </resources>

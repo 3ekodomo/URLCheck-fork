@@ -153,6 +153,13 @@ class OpenDialog extends AModuleDialog {
         openParent = views.findViewById(R.id.open_parent);
         btn_open = views.findViewById(R.id.open);
         btn_open.setOnClickListener(v -> openUrl(0));
+        btn_open.setOnLongClickListener(v -> {
+            if (intentApps != null && intentApps.size() > 1) {
+                showList();
+                return true;
+            }
+            return false;
+        });
 
         // init openWith
         btn_openWith = views.findViewById(R.id.open_with);

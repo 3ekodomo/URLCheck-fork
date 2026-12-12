@@ -2,9 +2,11 @@ package com.ekodomo.urlchecker.activities;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.text.Editable;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
@@ -16,6 +18,7 @@ import com.ekodomo.urlchecker.modules.AModuleConfig;
 import com.ekodomo.urlchecker.modules.AModuleData;
 import com.ekodomo.urlchecker.modules.ModuleManager;
 import com.ekodomo.urlchecker.utilities.AndroidSettings;
+import com.ekodomo.urlchecker.utilities.DialogCustomization;
 import com.ekodomo.urlchecker.utilities.generics.GenericPref.BoolPref;
 import com.ekodomo.urlchecker.utilities.generics.GenericPref.ListStringPref;
 import com.ekodomo.urlchecker.utilities.methods.AndroidUtils;
@@ -23,6 +26,7 @@ import com.ekodomo.urlchecker.utilities.methods.Animations;
 import com.ekodomo.urlchecker.utilities.methods.Inflater;
 import com.ekodomo.urlchecker.utilities.methods.JavaUtils;
 import com.ekodomo.urlchecker.utilities.methods.LocaleUtils;
+import com.ekodomo.urlchecker.utilities.wrappers.DefaultTextWatcher;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -58,6 +62,30 @@ public class ModulesActivity extends Activity {
 
         // init buttons
         updateMovableButtons();
+
+        // search filter
+        EditText search = findViewById(R.id.search_modules);
+        search.addTextChangedListener(new DefaultTextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                filterModules(s.toString());
+            }
+        });
+    }
+
+    private void filterModules(String query) {
+        String q = query.trim().toLowerCase();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View child = list.getChildAt(i);
+            if (q.isEmpty()) {
+                child.setVisibility(View.VISIBLE);
+                continue;
+            }
+            TextView label = child.findViewById(R.id.label);
+            String title = label != null ? label.getText().toString().toLowerCase() : "";
+            String id = child.getTag() != null ? child.getTag().toString().toLowerCase() : "";
+            child.setVisibility(title.contains(q) || id.contains(q) ? View.VISIBLE : View.GONE);
+        }
     }
 
     // method to inflate the options menu when
@@ -102,7 +130,7 @@ public class ModulesActivity extends Activity {
         // inflate
         View parent = Inflater.inflate(R.layout.config_module, list);
         parent.setTag(module.getId());
-        AndroidUtils.setCustomBackground(parent, this);
+        DialogCustomization.applyModuleCard(parent, this);
         Animations.enableAnimationsRecursively(parent); // instead of full activity to avoid 'replacing' when reordering
 
         // configure enable toggle

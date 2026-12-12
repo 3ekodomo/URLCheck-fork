@@ -1,384 +1,824 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:fitsSystemWindows="true"
+    android:orientation="vertical"
     tools:context=".activities.SettingsActivity">
 
+    <!-- Pinned, collapsible Live Preview -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:padding="@dimen/smallPadding"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <Button
-            style="?android:attr/buttonBarButtonStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="openTutorial"
-            android:text="@string/btn_tutorialSettings" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingBottom="@dimen/padding">
-
-            <include layout="@layout/separator" />
-
-        </FrameLayout>
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/smallPadding"
+        android:paddingTop="@dimen/smallPadding"
+        android:paddingRight="@dimen/smallPadding">
 
         <TextView
+            android:id="@+id/hdr_live_preview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/txt_openLinks" />
-
-        <include layout="@layout/fragment_browser_buttons" />
+            android:drawableStart="@drawable/arrow_down"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:paddingBottom="4dp"
+            android:text="@string/hdr_livePreview"
+            android:textColor="?attr/colorAccent"
+            android:textStyle="bold" />
 
         <FrameLayout
+            android:id="@+id/preview_wrapper"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="@dimen/padding"
-            android:paddingBottom="@dimen/padding">
-
-            <include layout="@layout/separator" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:paddingBottom="@dimen/padding">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/txt_theme" />
-
-            <Spinner
-                android:id="@+id/theme"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_width" />
-
-            <TextView
-                android:id="@+id/width_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-        </LinearLayout>
-
-        <SeekBar
-            android:id="@+id/width_value"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:max="100"
-            android:padding="@dimen/smallPadding" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingTop="@dimen/padding"
-            android:paddingBottom="@dimen/padding">
-
-            <include layout="@layout/separator" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/txt_locale" />
-
-            <Spinner
-                android:id="@+id/locale"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false" />
-        </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingTop="@dimen/padding"
-            android:paddingBottom="@dimen/padding">
-
-            <include layout="@layout/separator" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:paddingBottom="@dimen/padding">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/txt_interface_edges" />
-
-            <Spinner
-                android:id="@+id/edges"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
             android:paddingBottom="@dimen/smallPadding">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/txt_overall_interface_edges" />
-
-            <Spinner
-                android:id="@+id/overall_edges"
+            <FrameLayout
+                android:id="@+id/preview_surface"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false" />
-        </LinearLayout>
+                android:layout_height="wrap_content">
 
-        <LinearLayout
-            android:id="@+id/overall_rounded_amount_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+                <LinearLayout
+                    android:id="@+id/preview_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_overall_rounded_amount" />
+                    <LinearLayout
+                        android:id="@+id/preview_el_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/overall_rounded_amount_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/preview_sample_url"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
-        <SeekBar
-            android:id="@+id/overall_rounded_amount_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="64"
-            android:min="0"
-            android:padding="@dimen/smallPadding" />
+                    <View
+                        android:id="@+id/preview_sep_1"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/grey" />
 
-        <LinearLayout
-            android:id="@+id/overall_border_color_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="@dimen/smallPadding"
-            android:paddingBottom="@dimen/smallPadding">
+                    <LinearLayout
+                        android:id="@+id/preview_el_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_overall_border_color" />
+                        <TextView
+                            android:id="@+id/preview_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/preview_sample_status"
+                            android:textSize="12sp" />
 
-            <EditText
-                android:id="@+id/overall_border_color"
-                android:saveEnabled="false"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="100dp"
-                android:inputType="text" />
-        </LinearLayout>
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:text="@string/preview_sample_open"
+                            android:textColor="?attr/colorAccent"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/overall_border_width_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_overall_border_width" />
-
-            <TextView
-                android:id="@+id/overall_border_width_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
-
-        <SeekBar
-            android:id="@+id/overall_border_width_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="10"
-            android:min="1"
-            android:padding="@dimen/smallPadding" />
-
-        <LinearLayout
-            android:id="@+id/rounded_amount_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_rounded_amount" />
-
-            <TextView
-                android:id="@+id/rounded_amount_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-        </LinearLayout>
-
-        <SeekBar
-            android:id="@+id/rounded_amount_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="50"
-            android:padding="@dimen/smallPadding" />
-
-        <Switch
-            android:id="@+id/show_element_borders"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/smallPadding"
-            android:text="@string/txt_show_element_borders" />
-
-        <Switch
-            android:id="@+id/show_overall_interface_border"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/smallPadding"
-            android:text="@string/txt_show_overall_interface_border" />
-
-        <LinearLayout
-            android:id="@+id/element_color_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="@dimen/smallPadding"
-            android:paddingBottom="@dimen/smallPadding">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_element_color" />
-
-            <EditText
-                android:id="@+id/element_color"
-                android:saveEnabled="false"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="100dp"
-                android:inputType="text" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/border_color_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="@dimen/smallPadding"
-            android:paddingBottom="@dimen/smallPadding">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/txt_border_color" />
-
-            <EditText
-                android:id="@+id/border_color"
-                android:saveEnabled="false"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="100dp"
-                android:inputType="text" />
-        </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingTop="@dimen/padding"
-            android:paddingBottom="@dimen/padding">
-
-            <include layout="@layout/separator" />
-
+                <View
+                    android:id="@+id/preview_border_overlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@android:color/transparent"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:visibility="gone" />
+            </FrameLayout>
         </FrameLayout>
 
-
-        <Button
-            style="?android:attr/buttonBarButtonStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="openImportExportCustomization"
-            android:text="@string/btn_exportImportCustomisation" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingTop="@dimen/padding"
-            android:paddingBottom="@dimen/padding">
-
-            <include layout="@layout/separator" />
-
-        </FrameLayout>
-
-        <Switch
-            android:id="@+id/animations"
-
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/smallPadding"
-            android:text="@string/txt_animation" />
-
-        <Switch
-            android:id="@+id/processText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/smallPadding"
-            android:text="@string/txt_processText" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingTop="@dimen/padding">
-
-            <include layout="@layout/separator" />
-        </FrameLayout>
-
-        <Button
-            style="?android:attr/buttonBarButtonStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="openBackup"
-            android:text="@string/btn_backupRestore" />
-
+        <include layout="@layout/separator" />
     </LinearLayout>
 
-</ScrollView>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/smallPadding">
+
+            <!-- Setup & Default Browser Section (collapsed by default) -->
+            <TextView
+                android:id="@+id/hdr_setup_links"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/arrow_right"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="@string/hdr_setupLinks"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                android:textColor="?attr/colorAccent"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/sec_setup_links"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/smallPadding"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/txt_openLinks" />
+
+                <include layout="@layout/fragment_browser_buttons" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/smallPadding"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <include layout="@layout/separator" />
+            </FrameLayout>
+
+            <!-- Theme & Window Section -->
+            <TextView
+                android:id="@+id/hdr_theme_window"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/arrow_down"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="@string/hdr_themeWindow"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                android:textColor="?attr/colorAccent"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/sec_theme_window"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/txt_theme" />
+
+                    <Spinner
+                        android:id="@+id/theme"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/txt_locale" />
+
+                    <Spinner
+                        android:id="@+id/locale"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/txt_dialogPosition" />
+
+                    <Spinner
+                        android:id="@+id/dialog_position"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_width" />
+
+                    <TextView
+                        android:id="@+id/width_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/width_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    android:padding="@dimen/smallPadding" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_dialogDim" />
+
+                    <TextView
+                        android:id="@+id/dialog_dim_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/dialog_dim_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="101"
+                    android:padding="@dimen/smallPadding" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/smallPadding"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <include layout="@layout/separator" />
+            </FrameLayout>
+
+            <!-- Element Appearance Section -->
+            <TextView
+                android:id="@+id/hdr_element_appearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/arrow_down"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="@string/hdr_elementAppearance"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                android:textColor="?attr/colorAccent"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/sec_element_appearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/txt_interface_edges" />
+
+                    <Spinner
+                        android:id="@+id/edges"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rounded_amount_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_rounded_amount" />
+
+                    <TextView
+                        android:id="@+id/rounded_amount_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/rounded_amount_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="50"
+                    android:padding="@dimen/smallPadding" />
+
+                <LinearLayout
+                    android:id="@+id/element_color_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/smallPadding"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_element_color" />
+
+                    <View
+                        android:id="@+id/element_color_swatch"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <EditText
+                        android:id="@+id/element_color"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions"
+                        android:minWidth="100dp"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/element_padding_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_element_padding" />
+
+                    <TextView
+                        android:id="@+id/element_padding_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/element_padding_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="18"
+                    android:padding="@dimen/smallPadding" />
+
+                <LinearLayout
+                    android:id="@+id/element_spacing_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_element_spacing" />
+
+                    <TextView
+                        android:id="@+id/element_spacing_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/element_spacing_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="12"
+                    android:padding="@dimen/smallPadding" />
+
+                <Switch
+                    android:id="@+id/show_element_borders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/smallPadding"
+                    android:text="@string/txt_show_element_borders" />
+
+                <LinearLayout
+                    android:id="@+id/border_color_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/smallPadding"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_border_color" />
+
+                    <View
+                        android:id="@+id/border_color_swatch"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <EditText
+                        android:id="@+id/border_color"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions"
+                        android:minWidth="100dp"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/element_border_width_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_element_border_width" />
+
+                    <TextView
+                        android:id="@+id/element_border_width_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/element_border_width_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="5"
+                    android:padding="@dimen/smallPadding" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/smallPadding"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <include layout="@layout/separator" />
+            </FrameLayout>
+
+            <!-- Overall Interface Section -->
+            <TextView
+                android:id="@+id/hdr_overall_interface"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/arrow_down"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="@string/hdr_overallInterface"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                android:textColor="?attr/colorAccent"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/sec_overall_interface"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/txt_overall_interface_edges" />
+
+                    <Spinner
+                        android:id="@+id/overall_edges"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/overall_rounded_amount_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_overall_rounded_amount" />
+
+                    <TextView
+                        android:id="@+id/overall_rounded_amount_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/overall_rounded_amount_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="64"
+                    android:padding="@dimen/smallPadding" />
+
+                <LinearLayout
+                    android:id="@+id/overall_bg_color_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/smallPadding"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_overall_bg_color" />
+
+                    <View
+                        android:id="@+id/overall_bg_color_swatch"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <EditText
+                        android:id="@+id/overall_bg_color"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions"
+                        android:minWidth="100dp"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/show_overall_interface_border"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/smallPadding"
+                    android:text="@string/txt_show_overall_interface_border" />
+
+                <LinearLayout
+                    android:id="@+id/overall_border_color_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/smallPadding"
+                    android:paddingBottom="@dimen/smallPadding">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_overall_border_color" />
+
+                    <View
+                        android:id="@+id/overall_border_color_swatch"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <EditText
+                        android:id="@+id/overall_border_color"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions"
+                        android:minWidth="100dp"
+                        android:saveEnabled="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/overall_border_width_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/txt_overall_border_width" />
+
+                    <TextView
+                        android:id="@+id/overall_border_width_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/overall_border_width_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="9"
+                    android:padding="@dimen/smallPadding" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/smallPadding"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <include layout="@layout/separator" />
+            </FrameLayout>
+
+            <!-- Behavior & Dialog Section -->
+            <TextView
+                android:id="@+id/hdr_behavior"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/arrow_down"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="@string/hdr_behavior"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                android:textColor="?attr/colorAccent"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/sec_behavior"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <Switch
+                    android:id="@+id/close_on_outside_tap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/smallPadding"
+                    android:text="@string/txt_closeOnOutsideTap" />
+
+                <Switch
+                    android:id="@+id/animations"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/smallPadding"
+                    android:text="@string/txt_animation" />
+
+                <Switch
+                    android:id="@+id/processText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/smallPadding"
+                    android:text="@string/txt_processText" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/smallPadding"
+                android:paddingBottom="@dimen/smallPadding">
+
+                <include layout="@layout/separator" />
+            </FrameLayout>
+
+            <!-- Customisation & Backup Section -->
+            <TextView
+                android:id="@+id/hdr_tools_backup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/arrow_down"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="@string/hdr_toolsBackup"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                android:textColor="?attr/colorAccent"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/sec_tools_backup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:onClick="openPreviewDialog"
+                        android:text="@string/btn_previewDialog" />
+
+                    <Button
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:onClick="openUiPresets"
+                        android:text="@string/btn_uiPresets" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:onClick="openImportExportCustomization"
+                        android:text="@string/btn_exportImportCustomisation" />
+
+                    <Button
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:onClick="resetUiCustomization"
+                        android:text="@string/btn_resetCustomisation" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:onClick="openTutorial"
+                        android:text="@string/btn_tutorialSettings" />
+
+                    <Button
+                        style="?android:attr/buttonBarButtonStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:onClick="openBackup"
+                        android:text="@string/btn_backupRestore" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

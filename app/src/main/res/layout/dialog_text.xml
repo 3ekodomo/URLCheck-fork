@@ -12,4 +12,12 @@
         android:layout_height="wrap_content"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
+    <TextView
+        android:id="@+id/idn_warning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
+        android:visibility="gone" />
+
 </LinearLayout>

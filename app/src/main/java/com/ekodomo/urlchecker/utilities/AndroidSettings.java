@@ -103,7 +103,57 @@ public interface AndroidSettings {
     }
 
     static IntPref ROUNDED_AMOUNT_PREF(Context cntx) {
-        return new IntPref("roundedAmount", 20, cntx);
+        return new IntPref("roundedAmount", 12, cntx);
+    }
+
+    static IntPref ELEMENT_BORDER_WIDTH_PREF(Context cntx) {
+        return new IntPref("element_border_width", 1, cntx);
+    }
+
+    static IntPref ELEMENT_SPACING_PREF(Context cntx) {
+        return new IntPref("element_spacing", 4, cntx);
+    }
+
+    static IntPref ELEMENT_PADDING_PREF(Context cntx) {
+        return new IntPref("element_padding", 8, cntx);
+    }
+
+    enum DialogPosition implements Enums.IdEnum, Enums.StringEnum {
+        CENTER(0, R.string.spin_pos_center),
+        BOTTOM(1, R.string.spin_pos_bottom),
+        TOP(2, R.string.spin_pos_top),
+        ;
+
+        private final int id;
+        private final int string;
+
+        DialogPosition(int id, int string) {
+            this.id = id;
+            this.string = string;
+        }
+
+        @Override
+        public int getId() {
+            return id;
+        }
+
+        @Override
+        public int getStringResource() {
+            return string;
+        }
+    }
+
+    static EnumerationPref<DialogPosition> DIALOG_POSITION_PREF(Context cntx) {
+        return new EnumerationPref<>("dialog_position", DialogPosition.CENTER, DialogPosition.class, cntx);
+    }
+
+    /** Background dim behind dialog (-1 = system default, 0..100 = percentage). */
+    static IntPref DIALOG_DIM_PREF(Context cntx) {
+        return new IntPref("dialog_dim", -1, cntx);
+    }
+
+    static BoolPref CLOSE_ON_OUTSIDE_TAP_PREF(Context cntx) {
+        return new BoolPref("close_on_outside_tap", true, cntx);
     }
 
     /** Overall dialog/window edge style. Kept separate from element edges. */
@@ -157,10 +207,23 @@ public interface AndroidSettings {
         return baseName + "_" + getResolvedTheme(cntx).name().toLowerCase();
     }
 
+    static boolean isThemeColorCustomized(Context cntx, String baseName) {
+        return com.ekodomo.urlchecker.utilities.generics.GenericPref.getPrefs(cntx)
+                .contains(themeColorKey(cntx, baseName));
+    }
+
     static StringPref OVERALL_BORDER_COLOR_PREF(Context cntx) {
         return new StringPref(
                 themeColorKey(cntx, "overall_border_color"),
                 getDefaultOverallBorderColor(cntx),
+                cntx
+        );
+    }
+
+    static StringPref OVERALL_BG_COLOR_PREF(Context cntx) {
+        return new StringPref(
+                themeColorKey(cntx, "overall_bg_color"),
+                getDefaultOverallBgColor(cntx),
                 cntx
         );
     }
@@ -171,7 +234,7 @@ public interface AndroidSettings {
 
     /** Corner radius used only when the overall interface edge is ROUNDED. */
     static IntPref OVERALL_ROUNDED_AMOUNT_PREF(Context cntx) {
-        return new IntPref("overall_rounded_amount", 28, cntx);
+        return new IntPref("overall_rounded_amount", 20, cntx);
     }
 
     static Theme getResolvedTheme(Context cntx) {
@@ -183,11 +246,18 @@ public interface AndroidSettings {
         return theme;
     }
 
-    static String getDefaultElementColor(Context cntx) {
+    static String getDefaultOverallBgColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.AMOLED) return "#000000";
-        if (theme == Theme.DARK) return "#1E1F24";
+        if (theme == Theme.DARK) return "#2B2C30";
         return "#FFFFFF";
+    }
+
+    static String getDefaultElementColor(Context cntx) {
+        Theme theme = getResolvedTheme(cntx);
+        if (theme == Theme.AMOLED) return "#0D0D0F";
+        if (theme == Theme.DARK) return "#1E1F24";
+        return "#F4F5F7";
     }
 
     static String getDefaultBorderColor(Context cntx) {
@@ -216,6 +286,41 @@ public interface AndroidSettings {
                 getDefaultBorderColor(cntx),
                 cntx
         );
+    }
+
+    /** Resets all UI customization preferences to defaults (optionally across all themes). */
+    static void resetUiCustomization(Context cntx, boolean allThemes) {
+        EDGES_PREF(cntx).clear();
+        ROUNDED_AMOUNT_PREF(cntx).clear();
+        SHOW_ELEMENT_BORDER_PREF(cntx).clear();
+        ELEMENT_BORDER_WIDTH_PREF(cntx).clear();
+        ELEMENT_SPACING_PREF(cntx).clear();
+        ELEMENT_PADDING_PREF(cntx).clear();
+        OVERALL_EDGES_PREF(cntx).clear();
+        OVERALL_ROUNDED_AMOUNT_PREF(cntx).clear();
+        SHOW_OVERALL_INTERFACE_BORDER_PREF(cntx).clear();
+        OVERALL_BORDER_WIDTH_PREF(cntx).clear();
+        DIALOG_POSITION_PREF(cntx).clear();
+        DIALOG_DIM_PREF(cntx).clear();
+
+        if (!allThemes) {
+            ELEMENT_COLOR_PREF(cntx).clear();
+            BORDER_COLOR_PREF(cntx).clear();
+            OVERALL_BORDER_COLOR_PREF(cntx).clear();
+            OVERALL_BG_COLOR_PREF(cntx).clear();
+            return;
+        }
+
+        var editor = com.ekodomo.urlchecker.utilities.generics.GenericPref.getPrefs(cntx).edit();
+        for (Theme t : Theme.values()) {
+            if (t == Theme.DEFAULT) continue;
+            String suffix = "_" + t.name().toLowerCase();
+            editor.remove("element_color" + suffix);
+            editor.remove("border_color" + suffix);
+            editor.remove("overall_border_color" + suffix);
+            editor.remove("overall_bg_color" + suffix);
+        }
+        editor.apply();
     }
 
     /* ------------------- reloading ------------------- */

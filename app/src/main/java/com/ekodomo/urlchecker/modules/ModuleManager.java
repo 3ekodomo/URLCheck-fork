@@ -14,6 +14,7 @@ import com.ekodomo.urlchecker.modules.list.LogModule;
 import com.ekodomo.urlchecker.modules.list.OpenModule;
 import com.ekodomo.urlchecker.modules.list.PatternModule;
 import com.ekodomo.urlchecker.modules.list.RemoveQueriesModule;
+import com.ekodomo.urlchecker.modules.list.SecurityCheckModule;
 import com.ekodomo.urlchecker.modules.list.StatusModule;
 import com.ekodomo.urlchecker.modules.list.TextInputModule;
 import com.ekodomo.urlchecker.modules.list.UnshortenModule;
@@ -50,6 +51,7 @@ public class ModuleManager {
         modules.add(new HostsModule());
         modules.add(new BlockerModule());
         modules.add(new WebhookModule());
+        modules.add(new SecurityCheckModule());
         // new modules should preferably be added directly above this line
         modules.add(new FlagsModule());
         modules.add(new DebugModule());

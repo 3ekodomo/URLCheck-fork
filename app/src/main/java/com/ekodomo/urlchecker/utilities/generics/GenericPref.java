@@ -93,6 +93,10 @@ public abstract class GenericPref<T> {
      * pref2seekBar must map a pref->(seekBar,label) and seekBar2pref from spinner->pref.
      */
     public void attachToSeekBar(SeekBar seekBar, TextView label, Function<T, Pair<Integer, String>> pref2seekBar, Function<Integer, T> seekBar2pref) {
+        attachToSeekBar(seekBar, label, pref2seekBar, seekBar2pref, null);
+    }
+
+    public void attachToSeekBar(SeekBar seekBar, TextView label, Function<T, Pair<Integer, String>> pref2seekBar, Function<Integer, T> seekBar2pref, Runnable onChanged) {
         var valueLabel = pref2seekBar.apply(get());
         seekBar.setProgress(valueLabel.first);
         label.setText(valueLabel.second);
@@ -105,6 +109,7 @@ public abstract class GenericPref<T> {
                 var valueLabel = pref2seekBar.apply(get());
                 seekBar.setProgress(valueLabel.first);
                 label.setText(valueLabel.second);
+                if (fromUser && onChanged != null) onChanged.run();
             }
 
             @Override

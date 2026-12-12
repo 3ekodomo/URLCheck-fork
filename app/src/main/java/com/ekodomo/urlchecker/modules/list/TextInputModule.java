@@ -10,13 +10,20 @@ import static android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE;
 import static android.view.inputmethod.EditorInfo.IME_ACTION_DONE;
 
 import android.app.AlertDialog;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.DialogInterface;
+import android.net.Uri;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.StyleSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
+
+import java.net.IDN;
 
 import com.ekodomo.urlchecker.R;
 import com.ekodomo.urlchecker.activities.ModulesActivity;
@@ -55,6 +62,7 @@ public class TextInputModule extends AModuleData {
 class TextInputDialog extends AModuleDialog {
 
     private TextView txt_url;
+    private TextView txt_idnWarning;
 
     public TextInputDialog(MainDialog dialog) {
         super(dialog);
@@ -68,6 +76,7 @@ class TextInputDialog extends AModuleDialog {
     @Override
     public void onInitialize(View views) {
         txt_url = views.findViewById(R.id.url);
+        txt_idnWarning = views.findViewById(R.id.idn_warning);
 
         // Show fullscreen editor with the cursor in the clicked position when clicked
         AndroidUtils.setOnClickWithPositionListener(txt_url, cursor -> showEditor(txt_url.getOffsetForPosition(cursor.first, cursor.second)));
@@ -84,21 +93,28 @@ class TextInputDialog extends AModuleDialog {
      * The cursor is placed at [position], or everything is selected if position is negative
      */
     public void showEditor(int position) {
-        // init view
+        // init view with padding so text doesn't touch dialog edges
+        int pad = Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 16, getActivity().getResources().getDisplayMetrics()));
+        var container = new FrameLayout(getActivity());
+        container.setPadding(pad, pad / 2, pad, 0);
+
         var editText = new EditText(getActivity());
         editText.setText(getUrl());
         editText.setImeOptions(IME_ACTION_DONE);
         editText.setInputType(TYPE_TEXT_VARIATION_URI);
         editText.setSingleLine(false);
-        if (position >= 0) editText.setSelection(position);
+        if (position >= 0 && position <= editText.length()) editText.setSelection(position);
         else editText.setSelection(0, editText.length());
         editText.requestFocus();
+        container.addView(editText);
 
         // init dialog
         DialogInterface.OnClickListener accept = (d, w) -> setUrl(new UrlData(editText.getText().toString()).disableUpdates());
         var dialog = new AlertDialog.Builder(getActivity())
-                .setView(editText)
+                .setView(container)
                 .setPositiveButton(android.R.string.ok, accept)
+                .setNeutralButton(R.string.btn_paste, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setCancelable(true)
                 .create();
@@ -108,7 +124,7 @@ class TextInputDialog extends AModuleDialog {
 
         // accept on done/enter
         editText.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == IME_ACTION_DONE || (event.getAction() == ACTION_DOWN && event.getKeyCode() == KEYCODE_ENTER)) {
+            if (actionId == IME_ACTION_DONE || (event != null && event.getAction() == ACTION_DOWN && event.getKeyCode() == KEYCODE_ENTER)) {
                 accept.onClick(null, 0);
                 dialog.dismiss();
                 return true;
@@ -118,11 +134,40 @@ class TextInputDialog extends AModuleDialog {
 
         // show
         dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            var cm = (ClipboardManager) getActivity().getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
+                var clip = cm.getPrimaryClip().getItemAt(0).coerceToText(getActivity());
+                if (clip != null) {
+                    editText.setText(clip.toString());
+                    editText.setSelection(editText.length());
+                }
+            }
+        });
     }
 
     @Override
     public void onDisplayUrl(UrlData urlData) {
         txt_url.setText(getSpannableUriText(urlData.url));
+        updateIdnWarning(urlData.url);
+    }
+
+    private void updateIdnWarning(String url) {
+        if (txt_idnWarning == null) return;
+        try {
+            String host = Uri.parse(url).getHost();
+            if (host != null && host.toLowerCase().contains("xn--")) {
+                String unicode = IDN.toUnicode(host);
+                if (!unicode.equalsIgnoreCase(host)) {
+                    txt_idnWarning.setText(getActivity().getString(R.string.mInput_punycode, unicode));
+                    AndroidUtils.setRoundedColor(R.color.warning, txt_idnWarning);
+                    txt_idnWarning.setVisibility(View.VISIBLE);
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        txt_idnWarning.setVisibility(View.GONE);
     }
 
     private CharSequence getSpannableUriText(String rawUri) {

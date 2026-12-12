@@ -71,8 +71,10 @@ public interface AndroidUtils {
 
     /** Sets the background color (raw color) of a view using a rounded box drawable */
     static void setRawRoundedColor(int color, View view) {
-        var drawable = view.getContext().getResources().getDrawable(R.drawable.round_box);
-        drawable.setColorFilter(color, PorterDuff.Mode.SRC);
+        var drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setColor(color);
+        drawable.setCornerRadius(com.ekodomo.urlchecker.utilities.DialogCustomization.getBadgeCornerRadiusPx(view.getContext()));
         view.setBackground(drawable);
     }
 

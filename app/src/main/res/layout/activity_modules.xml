@@ -19,8 +19,17 @@
             android:paddingLeft="@dimen/smallPadding"
             android:paddingTop="@dimen/padding"
             android:paddingRight="@dimen/smallPadding"
-            android:paddingBottom="@dimen/padding"
+            android:paddingBottom="@dimen/smallPadding"
             android:text="@string/txt_conf" />
+
+        <EditText
+            android:id="@+id/search_modules"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/smallPadding"
+            android:hint="@string/hint_searchModules"
+            android:inputType="text"
+            android:singleLine="true" />
 
         <LinearLayout
             android:id="@+id/list"
