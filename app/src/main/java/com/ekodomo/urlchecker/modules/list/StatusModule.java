@@ -24,6 +24,7 @@ import com.ekodomo.urlchecker.utilities.methods.HttpUtils;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLConnection;
 import java.util.List;
 
 /**
@@ -171,9 +172,14 @@ class StatusDialog extends AModuleDialog {
         HttpURLConnection conn = null;
         try {
             // perform GET to the url
-            conn = (HttpURLConnection) new URL(url).openConnection();
+            URLConnection rawConn = new URL(url).openConnection();
+            if (!(rawConn instanceof HttpURLConnection httpConn)) {
+                throw new IOException("Only HTTP(S) URLs are supported");
+            }
+            conn = httpConn;
             conn.setInstanceFollowRedirects(false);   // Make the logic below easier to detect redirections
             conn.setConnectTimeout(HttpUtils.CONNECT_TIMEOUT);
+            conn.setReadTimeout(HttpUtils.READ_TIMEOUT);
             var responseCode = conn.getResponseCode();
             Log.d("RESPONSE_CODE", url + ": " + responseCode);
 
@@ -223,6 +229,7 @@ class StatusDialog extends AModuleDialog {
         var finalMessage = message;
         var finalRedirectionUrl = redirectionUrl;
         getActivity().runOnUiThread(() -> {
+            if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
             info.setText(finalMessage);
             check.setEnabled(true);
 

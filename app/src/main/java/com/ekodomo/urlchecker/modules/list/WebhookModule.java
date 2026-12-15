@@ -28,6 +28,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -128,6 +129,7 @@ class WebhookDialog extends AModuleDialog {
         executor.execute(() -> {
             var sent = send(webhookUrl.get(), getUrl(), AndroidUtils.getReferrer(getActivity()), webhookBody.get());
             getActivity().runOnUiThread(() -> {
+                if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
                 statusText.setText(sent ? R.string.mWebhook_success : R.string.mWebhook_error);
                 if (!sent) {
                     AndroidUtils.setRoundedColor(R.color.bad, statusText);
@@ -137,14 +139,53 @@ class WebhookDialog extends AModuleDialog {
         });
     }
 
+    /** Returns true if the URL uses an http:// or https:// scheme. */
+    static boolean isValidHttpUrl(String value) {
+        if (value == null) return false;
+        String trimmed = value.trim().toLowerCase(Locale.ROOT);
+        return trimmed.startsWith("http://") || trimmed.startsWith("https://");
+    }
+
+    /** Escapes characters that would break out of a JSON string literal. */
+    static String escapeJsonString(String value) {
+        if (value == null) return "";
+        StringBuilder sb = new StringBuilder(value.length() + 8);
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format(Locale.US, "\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        return sb.toString();
+    }
+
     /** Performs the send action */
     static boolean send(String webhook, String url, String referrer, String body) {
-        var json = body
-                .replace("$URL$", url)
-                .replace("$TIMESTAMP$", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).format(new Date()))
-                .replace("$REFERRER$", referrer);
+        if (!isValidHttpUrl(webhook) || body == null) return false;
 
-        var responseCode = Connection.to(webhook)
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+        String timestamp = sdf.format(new Date());
+
+        var json = body
+                .replace("$URL$", escapeJsonString(url))
+                .replace("$TIMESTAMP$", timestamp)
+                .replace("$REFERRER$", escapeJsonString(referrer));
+
+        var responseCode = Connection.to(webhook.trim())
                 .postJSONString(json)
                 .getStatusCode();
         return responseCode >= 200 && responseCode < 300;
@@ -233,7 +274,10 @@ class WebhookConfig extends AModuleConfig {
 
     @Override
     public int cannotEnableErrorId() {
-        return webhookUrl.get().isEmpty() || webhookBody.get().isEmpty() ? R.string.mWebhook_missing_config : -1;
+        String url = webhookUrl.get().trim();
+        if (url.isEmpty() || webhookBody.get().isEmpty()) return R.string.mWebhook_missing_config;
+        if (!WebhookDialog.isValidHttpUrl(url)) return R.string.mWebhook_invalidUrl;
+        return -1;
     }
 
     @Override
@@ -252,19 +296,18 @@ class WebhookConfig extends AModuleConfig {
         webhookBody.attachToEditText(body);
 
         // check disable
-        var nonEmpty = new DefaultTextWatcher() {
+        var validator = new DefaultTextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
-                if (s.length() == 0) {
+                boolean valid = cannotEnableErrorId() == -1;
+                if (!valid) {
                     disable();
-                    test.setEnabled(false);
-                } else {
-                    test.setEnabled(true);
                 }
+                test.setEnabled(valid);
             }
         };
-        url.addTextChangedListener(nonEmpty);
-        body.addTextChangedListener(nonEmpty);
+        url.addTextChangedListener(validator);
+        body.addTextChangedListener(validator);
 
         test.setEnabled(cannotEnableErrorId() == -1);
 
@@ -282,10 +325,11 @@ class WebhookConfig extends AModuleConfig {
             new Thread(() -> {
                 var ok = WebhookDialog.send(webhookUrl.get(), webhookUrl.get(), getActivity().getPackageName(), webhookBody.get());
                 getActivity().runOnUiThread(() -> {
-                    test.setEnabled(true);
+                    if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
+                    test.setEnabled(cannotEnableErrorId() == -1);
                     Toast.makeText(v.getContext(), ok ? R.string.mWebhook_success : R.string.mWebhook_error, Toast.LENGTH_SHORT).show();
                 });
             }).start();
         });
     }
-} 
+}

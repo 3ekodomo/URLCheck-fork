@@ -47,7 +47,7 @@ public class BrowserButtonsFragment implements Fragment, ResultCodeInjector.Acti
         boolean hide = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             roleManager = cntx.getSystemService(RoleManager.class);
-            if (roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
                 hide = false;
             }
         }

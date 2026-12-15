@@ -95,9 +95,12 @@ public class AutomationRules extends JsonCatalog {
                 if (!automation.optBoolean("enabled", true)) continue;
 
                 // match at least one referrer, if any
-                var referrer = AndroidUtils.getReferrer(cntx);
-                if (referrer != null && JavaUtils.nonePresentMatch(JavaUtils.parseArrayOrElement(automation.opt("referrer"), String.class), referrer::equals)) {
-                    continue;
+                var requiredReferrers = JavaUtils.parseArrayOrElement(automation.opt("referrer"), String.class);
+                if (!requiredReferrers.isEmpty()) {
+                    var referrer = AndroidUtils.getReferrer(cntx);
+                    if (referrer == null || !requiredReferrers.contains(referrer)) {
+                        continue;
+                    }
                 }
 
                 // match at least one regex, if any

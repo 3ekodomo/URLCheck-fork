@@ -96,6 +96,10 @@ public class MainActivity extends Activity {
         ).setPackage(getPackageName()), R.string.toast_noApp, this);
     }
 
+    public void openCheckClipboard(View view) {
+        PackageUtils.startActivity(new Intent(this, ShortcutsActivity.class), R.string.toast_noApp, this);
+    }
+
     public void openCheckUrl(View view) {
         int pad = Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics()));
@@ -129,11 +133,13 @@ public class MainActivity extends Activity {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
                 CharSequence clip = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
-                if (clip != null) {
+                if (clip != null && clip.length() > 0) {
                     input.setText(clip.toString().trim());
                     input.setSelection(input.length());
+                    return;
                 }
             }
+            Toast.makeText(this, R.string.toast_clipboardEmpty, Toast.LENGTH_SHORT).show();
         });
     }
 

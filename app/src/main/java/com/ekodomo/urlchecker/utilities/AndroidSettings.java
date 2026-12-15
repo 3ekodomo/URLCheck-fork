@@ -23,6 +23,8 @@ public interface AndroidSettings {
         DARK(1, R.string.spin_darkTheme),
         LIGHT(2, R.string.spin_lightTheme),
         AMOLED(3, R.string.spin_amoledTheme),
+        BLACK(4, R.string.spin_blackTheme),
+        GLASS(5, R.string.spin_glassTheme),
         ;
 
         private final int id;
@@ -68,6 +70,8 @@ public interface AndroidSettings {
             case DARK -> dialog ? R.style.DialogThemeDark : R.style.ActivityThemeDark;
             case LIGHT -> dialog ? R.style.DialogThemeLight : R.style.ActivityThemeLight;
             case AMOLED -> dialog ? R.style.DialogThemeAmoled : R.style.ActivityThemeAmoled;
+            case BLACK -> dialog ? R.style.DialogThemeBlack : R.style.ActivityThemeBlack;
+            case GLASS -> dialog ? R.style.DialogThemeGlass : R.style.ActivityThemeGlass;
         });
     }
 
@@ -150,6 +154,11 @@ public interface AndroidSettings {
     /** Background dim behind dialog (-1 = system default, 0..100 = percentage). */
     static IntPref DIALOG_DIM_PREF(Context cntx) {
         return new IntPref("dialog_dim", -1, cntx);
+    }
+
+    /** Background blur radius (in dp) for Transparent Glass theme on Android 12+ (0..60). */
+    static IntPref GLASS_BLUR_PREF(Context cntx) {
+        return new IntPref("glass_blur_radius", 28, cntx);
     }
 
     static BoolPref CLOSE_ON_OUTSIDE_TAP_PREF(Context cntx) {
@@ -246,23 +255,32 @@ public interface AndroidSettings {
         return theme;
     }
 
+    static boolean isGlassTheme(Context cntx) {
+        return getResolvedTheme(cntx) == Theme.GLASS;
+    }
+
     static String getDefaultOverallBgColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
-        if (theme == Theme.AMOLED) return "#000000";
+        if (theme == Theme.AMOLED || theme == Theme.BLACK) return "#000000";
+        if (theme == Theme.GLASS) return "#A60D1117";
         if (theme == Theme.DARK) return "#2B2C30";
         return "#FFFFFF";
     }
 
     static String getDefaultElementColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
+        if (theme == Theme.BLACK) return "#0A0A0A";
         if (theme == Theme.AMOLED) return "#0D0D0F";
+        if (theme == Theme.GLASS) return "#661F2633";
         if (theme == Theme.DARK) return "#1E1F24";
         return "#F4F5F7";
     }
 
     static String getDefaultBorderColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
+        if (theme == Theme.BLACK) return "#262626";
         if (theme == Theme.AMOLED) return "#333333";
+        if (theme == Theme.GLASS) return "#4DFFFFFF";
         if (theme == Theme.DARK) return "#555555";
         return "#CCCCCC";
     }
@@ -302,6 +320,7 @@ public interface AndroidSettings {
         OVERALL_BORDER_WIDTH_PREF(cntx).clear();
         DIALOG_POSITION_PREF(cntx).clear();
         DIALOG_DIM_PREF(cntx).clear();
+        GLASS_BLUR_PREF(cntx).clear();
 
         if (!allThemes) {
             ELEMENT_COLOR_PREF(cntx).clear();

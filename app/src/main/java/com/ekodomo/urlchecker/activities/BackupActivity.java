@@ -221,10 +221,14 @@ public class BackupActivity extends Activity {
     private void backupPreferencesMatching(String fileName, Function<String, Boolean> predicate, ZipWriter zip) throws IOException, JSONException {
         var jsonPrefs = new JSONObject();
         for (var entry : prefs.getAll().entrySet()) {
-            if (!predicate.apply(entry.getKey())) continue;
+            var value = entry.getValue();
+            if (value == null || !predicate.apply(entry.getKey())) continue;
+            if (!(value instanceof String || value instanceof Integer || value instanceof Long || value instanceof Boolean)) {
+                continue;
+            }
             jsonPrefs.put(entry.getKey(), new JSONObject()
-                    .put(PREF_VALUE, entry.getValue())
-                    .put(PREF_TYPE, entry.getValue().getClass().getSimpleName()));
+                    .put(PREF_VALUE, value)
+                    .put(PREF_TYPE, value.getClass().getSimpleName()));
         }
         zip.addStringFile(fileName, jsonPrefs.toString());
     }
@@ -316,8 +320,9 @@ public class BackupActivity extends Activity {
             }
         }
 
-        // add
+        // add (strictly enforce predicate so secrets cannot be smuggled in regular preferences)
         for (var key : JavaUtils.toList(jsonPrefs.keys())) {
+            if (!predicate.apply(key)) continue;
             try {
                 var ent = jsonPrefs.getJSONObject(key);
                 var type = ent.getString(PREF_TYPE);
@@ -347,12 +352,29 @@ public class BackupActivity extends Activity {
             }
         }
 
+        File canonicalFilesDir = getFilesDir().getCanonicalFile();
         // create
         for (var fileName : fileNames) {
             if ((folder + EMPTY).equals(fileName)) continue; // ignore marker
-            try (var out = openFileOutput(fileName.substring(folder.length()), MODE_PRIVATE)) {
+            String targetName = fileName.substring(folder.length());
+            if (!isSafeInternalFileName(targetName, canonicalFilesDir) || !predicate.apply(targetName)) {
+                AndroidUtils.assertError("Rejected unsafe or mismatched backup entry: " + fileName);
+                continue;
+            }
+            try (var out = openFileOutput(targetName, MODE_PRIVATE)) {
                 zip.getFileStream(fileName, out);
             }
+        }
+    }
+
+    private boolean isSafeInternalFileName(String name, File canonicalFilesDir) {
+        if (name == null || name.isEmpty() || ".".equals(name) || "..".equals(name)) return false;
+        if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0 || name.indexOf('\0') >= 0) return false;
+        try {
+            File target = new File(canonicalFilesDir, name).getCanonicalFile();
+            return canonicalFilesDir.equals(target.getParentFile());
+        } catch (IOException e) {
+            return false;
         }
     }
 
@@ -440,7 +462,12 @@ public class BackupActivity extends Activity {
         // choose backup file
         var intent = new Intent(action);
         intent.putExtra(Intent.EXTRA_TITLE, getInitialFile());
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, getInitialFolder());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            File initialFolder = getInitialFolder();
+            if (initialFolder != null) {
+                intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.fromFile(initialFolder));
+            }
+        }
 
         intent.setType("*/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -457,11 +484,17 @@ public class BackupActivity extends Activity {
     }
 
     private File getInitialFolder() {
-        var folder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? new File(getSystemService(StorageManager.class).getPrimaryStorageVolume().getDirectory(), Environment.DIRECTORY_DOWNLOADS)
-                : Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-        folder.mkdirs();
-        return folder;
+        File baseDir;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            StorageManager sm = getSystemService(StorageManager.class);
+            baseDir = sm != null ? sm.getPrimaryStorageVolume().getDirectory() : null;
+            if (baseDir == null) return null;
+            baseDir = new File(baseDir, Environment.DIRECTORY_DOWNLOADS);
+        } else {
+            baseDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        }
+        baseDir.mkdirs();
+        return baseDir;
     }
 
     private String getInitialFile() {

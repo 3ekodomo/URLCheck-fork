@@ -22,12 +22,24 @@
         android:supportsRtl="true"
         android:theme="@style/ActivityThemeDark"
         android:usesCleartextTraffic="true">
-        <activity android:name=".activities.AboutActivity" />
-        <activity android:name=".activities.AutomationActivity" />
-        <activity android:name=".activities.ModulesActivity" />
-        <activity android:name=".activities.SettingsActivity" />
-        <activity android:name=".activities.TutorialActivity" />
-        <activity android:name=".activities.JsonEditorActivity" />
+        <activity
+            android:name=".activities.AboutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.AutomationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ModulesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.TutorialActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.JsonEditorActivity"
+            android:exported="false" />
         <activity
             android:name=".dialogs.MainDialog"
             android:clearTaskOnLaunch="true"

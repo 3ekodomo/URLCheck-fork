@@ -17,11 +17,13 @@ import java.net.URLEncoder;
 import java.util.Map;
 
 import java.net.HttpURLConnection;
+import java.net.URLConnection;
 
 /** Wrapper of HttpURLConnection with some util methods */
 public interface Connection {
 
     int CONNECT_TIMEOUT = 5000;
+    int READ_TIMEOUT = 10000;
 
     /** Initializes a new connection to a specific url */
     static Request to(String url) {
@@ -33,12 +35,18 @@ public interface Connection {
 
         private Request(String url) {
             try {
-                connection = (HttpURLConnection) new URL(url).openConnection();
+                URLConnection rawConn = new URL(url).openConnection();
+                if (!(rawConn instanceof HttpURLConnection httpConn)) {
+                    AndroidUtils.assertError("Only HTTP(S) URLs are supported");
+                    return;
+                }
+                connection = httpConn;
             } catch (IOException e) {
                 AndroidUtils.assertError("Unable to create a connection", e);
                 return;
             }
             connection.setConnectTimeout(CONNECT_TIMEOUT);
+            connection.setReadTimeout(READ_TIMEOUT);
         }
 
         /** Adds a header to the connection */
@@ -112,6 +120,7 @@ public interface Connection {
 
     class Response {
         private HttpURLConnection connection;
+        private int cachedStatusCode = Integer.MIN_VALUE;
 
         private Response(HttpURLConnection connection) {
             this.connection = connection;
@@ -119,13 +128,17 @@ public interface Connection {
 
         /** Returns the status code, or -1 if something failed */
         public int getStatusCode() {
+            if (cachedStatusCode != Integer.MIN_VALUE) return cachedStatusCode;
             if (connection == null) return -1;
 
             try {
-                return connection.getResponseCode();
+                cachedStatusCode = connection.getResponseCode();
+                return cachedStatusCode;
             } catch (IOException e) {
                 AndroidUtils.assertError("Unable to get a connection status code", e);
+                connection.disconnect();
                 connection = null;
+                cachedStatusCode = -1;
                 return -1;
             }
         }
@@ -135,11 +148,14 @@ public interface Connection {
             if (connection == null) return null;
 
             try {
-                return StreamUtils.inputStream2String(getStream());
+                InputStream stream = getStream();
+                return stream != null ? StreamUtils.inputStream2String(stream) : "";
             } catch (IOException e) {
                 AndroidUtils.assertError("Unable to get a connection result", e);
-                connection = null;
                 return null;
+            } finally {
+                connection.disconnect();
+                connection = null;
             }
         }
 
@@ -151,13 +167,13 @@ public interface Connection {
                 return new JSONObject(string);
             } catch (JSONException e) {
                 AndroidUtils.assertError("Unable to parse a connection result as json", e);
-                connection = null;
                 return null;
             }
         }
 
         private InputStream getStream() throws IOException {
-            return connection.getResponseCode() >= 200 && connection.getResponseCode() < 300
+            int code = getStatusCode();
+            return code >= 200 && code < 300
                     ? connection.getInputStream()
                     : connection.getErrorStream();
         }

@@ -56,6 +56,8 @@ Translations: %3$s."</string>
     <string name="spin_darkTheme">Dark</string>
     <string name="spin_lightTheme">Light</string>
     <string name="spin_amoledTheme">AMOLED</string>
+    <string name="spin_blackTheme">Black</string>
+    <string name="spin_glassTheme">Transparent Glass</string>
     <string name="txt_width">Dialog width (0 for automatic):\nWarning! Small values may hide screen elements.</string>
     <string name="spin_fullWidth">Full</string>
     <string name="spin_dynamicWidth">Dynamic</string>
@@ -554,4 +556,22 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mBlocker_close">Close</string>
     <string name="mBlocker_allow">Open anyway</string>
     <string name="mBlocker_rulesHint">One wildcard rule per line (e.g. *doubleclick.net*). Lines starting with # are ignored.</string>
+
+    <!-- Black & Transparent Glass theme presets & controls -->
+    <string name="txt_glassBlur">Glass background blur (Android 12+):</string>
+    <string name="txt_off">Off</string>
+    <string name="preset_pitchBlack">Pitch Black</string>
+    <string name="preset_transparentGlass">Transparent Glass</string>
+
+    <!-- Additional security & quick utility actions -->
+    <string name="mSec_dangerousScheme">Dangerous URL scheme: %s</string>
+    <string name="mSec_shortenerWarning">Shortened link (%s) — destination hidden</string>
+    <string name="mSec_stripUserinfo">Strip \'@\' userinfo</string>
+    <string name="mSec_cfgShortener">Warn on known URL shortener domains</string>
+    <string name="btn_checkClipboard">Check clipboard URL</string>
+    <string name="toast_clipboardEmpty">Clipboard is empty</string>
+    <string name="mInput_copyHost">Copy host</string>
+    <string name="mInput_decodeUrl">Decode</string>
+    <string name="mInput_hostCopied">Host copied: %s</string>
+    <string name="mWebhook_invalidUrl">Webhook URL must use http:// or https://</string>
 </resources>

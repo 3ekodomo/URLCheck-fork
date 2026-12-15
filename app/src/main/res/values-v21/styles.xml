@@ -45,4 +45,48 @@
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
         <item name="android:colorBackground">#000000</item>
     </style>
+
+    <style name="ActivityThemeBlack"
+        parent="android:Theme.DeviceDefault">
+        <item name="colorAccent">?android:attr/colorAccent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+
+    <style name="DialogThemeBlack"
+        parent="android:Theme.DeviceDefault.Dialog">
+        <item name="colorAccent">?android:attr/colorAccent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowBackground">@drawable/dialog_black_bg</item>
+        <item name="android:colorBackground">#000000</item>
+    </style>
+
+    <style name="ActivityThemeGlass"
+        parent="android:Theme.DeviceDefault">
+        <item name="colorAccent">?android:attr/colorAccent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@drawable/glass_activity_bg</item>
+        <item name="android:colorBackground">#BD0B0F17</item>
+        <item name="android:statusBarColor">#CC0B0F17</item>
+        <item name="android:navigationBarColor">#CC0B0F17</item>
+    </style>
+
+    <style name="DialogThemeGlass"
+        parent="android:Theme.DeviceDefault.Dialog">
+        <item name="colorAccent">?android:attr/colorAccent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.30</item>
+    </style>
 </resources>

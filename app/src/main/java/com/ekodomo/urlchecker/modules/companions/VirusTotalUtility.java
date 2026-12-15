@@ -30,8 +30,15 @@ public class VirusTotalUtility {
 
     /** Returns the username whose owner is the provided key */
     static public String getUser(String key) {
-        var result = Connection.to(USERS_ENDPOINT + "/" + key)
-                .addHeader(HEADER_KEY, key)
+        if (key == null || key.trim().isEmpty()) return null;
+        String encodedKey;
+        try {
+            encodedKey = java.net.URLEncoder.encode(key.trim(), JavaUtils.sUTF_8);
+        } catch (java.io.UnsupportedEncodingException e) {
+            return null;
+        }
+        var result = Connection.to(USERS_ENDPOINT + "/" + encodedKey)
+                .addHeader(HEADER_KEY, key.trim())
                 .acceptJson()
                 .connect()
                 .getResultAsJson();
@@ -94,7 +101,8 @@ public class VirusTotalUtility {
             var stats = attributes.getJSONObject("last_analysis_stats");
             result.detectionsPositive = stats.optInt("malicious", 0)
                     + stats.optInt("suspicious", 0);
-            result.detectionsTotal = stats.optInt("undetected", 0)
+            result.detectionsTotal = result.detectionsPositive
+                    + stats.optInt("undetected", 0)
                     + stats.optInt("harmless", 0);
             result.date = DateFormat.getInstance().format(new Date(attributes.getLong("last_analysis_date") * 1000));
 

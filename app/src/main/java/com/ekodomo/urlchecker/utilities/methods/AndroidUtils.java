@@ -212,12 +212,20 @@ public interface AndroidUtils {
 
     /** Fixes the color of a MenuItem icon (colorFilter=textColorPrimary) */
     static void fixMenuIconColor(MenuItem menuItem, Context cntx) {
-        // get color
+        if (menuItem == null || menuItem.getIcon() == null) return;
         var resolvedAttr = new TypedValue();
-        cntx.getTheme().resolveAttribute(android.R.attr.textColorPrimary, resolvedAttr, true);
-
-        // tint
-        menuItem.getIcon().setColorFilter(cntx.getResources().getColor(resolvedAttr.resourceId), PorterDuff.Mode.SRC_IN);
+        if (!cntx.getTheme().resolveAttribute(android.R.attr.textColorPrimary, resolvedAttr, true)) {
+            return;
+        }
+        int color;
+        if (resolvedAttr.resourceId != 0) {
+            color = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    ? cntx.getResources().getColor(resolvedAttr.resourceId, cntx.getTheme())
+                    : cntx.getResources().getColor(resolvedAttr.resourceId);
+        } else {
+            color = resolvedAttr.data;
+        }
+        menuItem.getIcon().mutate().setColorFilter(color, PorterDuff.Mode.SRC_IN);
     }
 
     /** Returns all the unique links found on a given text */
@@ -231,6 +239,7 @@ public interface AndroidUtils {
     /** Copies a Uri to a file. */
     static void copyUri2File(Uri uri, File file, Context cntx) throws IOException {
         try (var in = cntx.getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("Unable to open URI: " + uri);
             StreamUtils.inputStream2File(in, file);
         }
     }

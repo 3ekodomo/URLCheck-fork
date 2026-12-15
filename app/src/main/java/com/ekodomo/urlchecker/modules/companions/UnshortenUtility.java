@@ -34,12 +34,16 @@ public class UnshortenUtility {
                 "Authorization", "Token " + token)).second
         );
 
-        var finalUrl = response.getString(token.isEmpty() ? "resolved_url" : "unshortened_url");
-        var usageCount = Integer.parseInt(response.optString("usage_count", "0"));
+        var success = response.optBoolean("success", false);
+        var finalUrl = response.optString(token.isEmpty() ? "resolved_url" : "unshortened_url", "");
+        int usageCount = 0;
+        try {
+            usageCount = Integer.parseInt(response.optString("usage_count", "0"));
+        } catch (NumberFormatException ignore) {
+        }
         int usageLimit = 10; // documented but hardcoded
         int remainingCalls = usageLimit - usageCount;
         var error = response.optString("error", response.toString());
-        var success = response.getBoolean("success");
 
         // remaining_calls is not documented, but if it's present use it and replace the hardcoded usage_limit
         try {

@@ -33,10 +33,13 @@ android {
         }
     }
 
-    // rename output apks
+    // Keep default app-debug.apk filename for debug builds (required by emulator preview),
+    // and use custom naming for release/other variants.
     applicationVariants.configureEach {
-        outputs.configureEach {
-            outputFileName = "URLchecker-fork-$versionName${name == "release" ? "" : "-$name"}.apk"
+        if (name != "debug") {
+            outputs.configureEach {
+                outputFileName = "URLchecker-fork-$versionName${name == "release" ? "" : "-$name"}.apk"
+            }
         }
     }
 
@@ -73,6 +76,24 @@ dependencies {
 private String secret(String name) {
     def val = project.hasProperty(name) ? project.property(name) : System.getenv(name)
     return val ? val.trim() : null
+}
+
+if (file("${rootDir}/debug.keystore").exists()) {
+    android {
+        signingConfigs {
+            debugConfig {
+                storeFile file("${rootDir}/debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
+        buildTypes {
+            debug {
+                signingConfig signingConfigs.debugConfig
+            }
+        }
+    }
 }
 
 if (secret('RELEASE_STORE_FILE')) {

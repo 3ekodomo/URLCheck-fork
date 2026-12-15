@@ -29,7 +29,7 @@ public class CustomTabs extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        log("onStartCommand\n" + intent.toUri(0));
+        log("onStartCommand\n" + (intent != null ? intent.toUri(0) : "null"));
         return super.onStartCommand(intent, flags, startId);
     }
 
@@ -41,7 +41,7 @@ public class CustomTabs extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
-        log("onBind\n" + intent.toUri(0)); // a toast here, for some reason, isn't shown and later it crashes
+        log("onBind\n" + (intent != null ? intent.toUri(0) : "null")); // a toast here, for some reason, isn't shown and later it crashes
         return new Binder();
     }
 

@@ -54,9 +54,10 @@ public final class DialogCustomization {
         return resolveThemeBackground(context);
     }
 
-    /** Returns true if element styling (edges, borders, or custom element color) is active. */
+    /** Returns true if element styling (edges, borders, custom element color, or Glass theme) is active. */
     public static boolean hasCustomElementStyle(Context context) {
-        return AndroidSettings.EDGES_PREF(context).get() != AndroidSettings.Edges.DEFAULT
+        return AndroidSettings.isGlassTheme(context)
+                || AndroidSettings.EDGES_PREF(context).get() != AndroidSettings.Edges.DEFAULT
                 || AndroidSettings.SHOW_ELEMENT_BORDER_PREF(context).get()
                 || AndroidSettings.isThemeColorCustomized(context, "element_color");
     }
@@ -73,21 +74,27 @@ public final class DialogCustomization {
             return;
         }
 
+        boolean isGlass = AndroidSettings.isGlassTheme(context);
+        float cornerRadius = getElementCornerRadiusPx(context, DEFAULT_ELEMENT_RADIUS_DP);
+
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setColor(getElementColor(context));
-        drawable.setCornerRadius(getElementCornerRadiusPx(context, DEFAULT_ELEMENT_RADIUS_DP));
+        drawable.setCornerRadius(cornerRadius);
 
         int strokeWidth = 0;
-        if (AndroidSettings.SHOW_ELEMENT_BORDER_PREF(context).get()) {
-            int widthDp = clamp(1, 6, AndroidSettings.ELEMENT_BORDER_WIDTH_PREF(context).get());
+        boolean showBorder = AndroidSettings.SHOW_ELEMENT_BORDER_PREF(context).get();
+        if (showBorder || isGlass) {
+            int widthDp = showBorder
+                    ? clamp(1, 6, AndroidSettings.ELEMENT_BORDER_WIDTH_PREF(context).get())
+                    : 1;
             strokeWidth = dpInt(context, widthDp);
             drawable.setStroke(strokeWidth, getElementBorderColor(context));
         }
 
         view.setBackground(drawable);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            view.setClipToOutline(drawable.getCornerRadius() > 0f);
+            view.setClipToOutline(cornerRadius > 0f);
         }
 
         // Ensure comfortable inner padding so text/buttons don't clip into rounded corners or borders
@@ -115,6 +122,7 @@ public final class DialogCustomization {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setColor(AndroidSettings.isThemeColorCustomized(context, "element_color")
+                || AndroidSettings.isGlassTheme(context)
                 ? getElementColor(context)
                 : Color.TRANSPARENT);
         drawable.setCornerRadius(getElementCornerRadiusPx(context, DEFAULT_MODULE_CARD_RADIUS_DP));
@@ -169,10 +177,11 @@ public final class DialogCustomization {
         View borderOverlay = activity.findViewById(R.id.overall_interface_border_overlay);
         if (surface == null || interfaceContent == null) return;
 
+        boolean isGlass = AndroidSettings.isGlassTheme(activity);
         AndroidSettings.OverallEdges edge = AndroidSettings.OVERALL_EDGES_PREF(activity).get();
         boolean borderEnabled = AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(activity).get();
         boolean customBg = AndroidSettings.isThemeColorCustomized(activity, "overall_bg_color");
-        boolean customSurface = edge != AndroidSettings.OverallEdges.DEFAULT || borderEnabled || customBg;
+        boolean customSurface = isGlass || edge != AndroidSettings.OverallEdges.DEFAULT || borderEnabled || customBg;
 
         if (!customSurface) {
             surface.setBackground(null);
@@ -195,7 +204,7 @@ public final class DialogCustomization {
         applyOverallToViews(surface, interfaceContent, borderOverlay, activity);
     }
 
-    /** Applies dialog window position, dim amount, and touch-outside dismissal. */
+    /** Applies dialog window position, dim amount, glass blur (API 31+), and touch-outside dismissal. */
     public static void applyWindowOptions(Activity activity) {
         activity.setFinishOnTouchOutside(AndroidSettings.CLOSE_ON_OUTSIDE_TAP_PREF(activity).get());
         var window = activity.getWindow();
@@ -211,6 +220,15 @@ public final class DialogCustomization {
             params.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND;
             params.dimAmount = Math.max(0f, Math.min(1f, dim / 100f));
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && AndroidSettings.isGlassTheme(activity)) {
+            int blurDp = clamp(0, 60, AndroidSettings.GLASS_BLUR_PREF(activity).get());
+            int blurPx = blurDp == 0 ? 0 : dpInt(activity, blurDp);
+            if (blurPx > 0) {
+                params.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+                params.setBlurBehindRadius(blurPx);
+                window.setBackgroundBlurRadius(blurPx);
+            }
+        }
         window.setAttributes(params);
     }
 
@@ -218,16 +236,18 @@ public final class DialogCustomization {
     public static void applyOverallToViews(View surface, View interfaceContent, View borderOverlay, Context context) {
         if (surface == null || interfaceContent == null) return;
 
+        boolean isGlass = AndroidSettings.isGlassTheme(context);
         AndroidSettings.OverallEdges edge = AndroidSettings.OVERALL_EDGES_PREF(context).get();
         boolean borderEnabled = AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(context).get();
+        boolean effectiveBorder = borderEnabled || isGlass;
         boolean customBg = AndroidSettings.isThemeColorCustomized(context, "overall_bg_color");
-        boolean customSurface = edge != AndroidSettings.OverallEdges.DEFAULT || borderEnabled || customBg;
+        boolean customSurface = isGlass || edge != AndroidSettings.OverallEdges.DEFAULT || borderEnabled || customBg;
 
         float radius = !customSurface ? dp(context, 12f) : switch (edge) {
             case SHARP -> 0f;
             case ROUNDED -> dp(context, clamp(0, MAX_OVERALL_RADIUS_DP,
                     AndroidSettings.OVERALL_ROUNDED_AMOUNT_PREF(context).get()));
-            case DEFAULT -> dp(context, DEFAULT_OVERALL_RADIUS_DP);
+            case DEFAULT -> dp(context, isGlass ? 20f : DEFAULT_OVERALL_RADIUS_DP);
         };
 
         GradientDrawable surfaceDrawable = new GradientDrawable();
@@ -239,19 +259,21 @@ public final class DialogCustomization {
             surface.setClipToOutline(radius > 0f);
         }
 
-        int strokeWidthPx = borderEnabled
-                ? dpInt(context, clamp(1, 10, AndroidSettings.OVERALL_BORDER_WIDTH_PREF(context).get()))
+        int strokeWidthPx = effectiveBorder
+                ? dpInt(context, borderEnabled
+                        ? clamp(1, 10, AndroidSettings.OVERALL_BORDER_WIDTH_PREF(context).get())
+                        : 1)
                 : 0;
 
         int hPad = Math.max(dpInt(context, 5f), strokeWidthPx + dpInt(context, 3f));
-        int vPad = borderEnabled
+        int vPad = effectiveBorder
                 ? strokeWidthPx + dpInt(context, 3f)
-                : (radius > 0f ? dpInt(context, 4f) : dpInt(context, 4f));
+                : dpInt(context, 4f);
         interfaceContent.setBackground(null);
         interfaceContent.setPadding(hPad, vPad, hPad, vPad);
 
         if (borderOverlay != null) {
-            if (borderEnabled) {
+            if (effectiveBorder) {
                 GradientDrawable borderDrawable = new GradientDrawable();
                 borderDrawable.setShape(GradientDrawable.RECTANGLE);
                 borderDrawable.setColor(Color.TRANSPARENT);
@@ -281,8 +303,12 @@ public final class DialogCustomization {
     }
 
     private static int resolveThemeBackground(Context context) {
-        if (AndroidSettings.getResolvedTheme(context) == AndroidSettings.Theme.AMOLED) {
+        AndroidSettings.Theme theme = AndroidSettings.getResolvedTheme(context);
+        if (theme == AndroidSettings.Theme.AMOLED || theme == AndroidSettings.Theme.BLACK) {
             return Color.BLACK;
+        }
+        if (theme == AndroidSettings.Theme.GLASS) {
+            return Color.parseColor(AndroidSettings.getDefaultOverallBgColor(context));
         }
         TypedValue value = new TypedValue();
         int attr = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M

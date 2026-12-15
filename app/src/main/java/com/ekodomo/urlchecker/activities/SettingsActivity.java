@@ -128,6 +128,22 @@ public class SettingsActivity extends Activity {
         View badge = findViewById(R.id.preview_badge);
         if (surface == null || content == null) return;
 
+        View wrapper = findViewById(R.id.preview_wrapper);
+        if (wrapper != null) {
+            boolean translucent = AndroidSettings.isGlassTheme(this)
+                    || Color.alpha(DialogCustomization.getOverallBgColor(this)) < 255;
+            if (translucent) {
+                int pad = Math.round(TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics()));
+                wrapper.setBackgroundResource(R.drawable.preview_glass_backdrop);
+                wrapper.setPadding(pad, pad, pad, pad);
+            } else {
+                int bottomPad = getResources().getDimensionPixelSize(R.dimen.smallPadding);
+                wrapper.setBackground(null);
+                wrapper.setPadding(0, 0, 0, bottomPad);
+            }
+        }
+
         DialogCustomization.applyOverallToViews(surface, content, overlay, this);
         boolean customEl = DialogCustomization.hasCustomElementStyle(this);
         if (sep != null) sep.setVisibility(customEl ? View.GONE : View.VISIBLE);
@@ -202,6 +218,23 @@ public class SettingsActivity extends Activity {
                         : Pair.create(Math.min(100, prefValue) + 1, Math.min(100, prefValue) + "%"),
                 seekBarValue -> seekBarValue == 0 ? -1 : seekBarValue - 1
         );
+
+        View glassBlurContainer = findViewById(R.id.glass_blur_container);
+        View glassBlurSeek = findViewById(R.id.glass_blur_value);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && AndroidSettings.isGlassTheme(this)) {
+            glassBlurContainer.setVisibility(View.VISIBLE);
+            glassBlurSeek.setVisibility(View.VISIBLE);
+            AndroidSettings.GLASS_BLUR_PREF(this).attachToSeekBar(
+                    findViewById(R.id.glass_blur_value),
+                    findViewById(R.id.glass_blur_label),
+                    prefValue -> Pair.create(Math.max(0, Math.min(60, prefValue)),
+                            prefValue <= 0 ? getString(R.string.txt_off) : prefValue + "dp"),
+                    seekBarValue -> seekBarValue
+            );
+        } else {
+            glassBlurContainer.setVisibility(View.GONE);
+            glassBlurSeek.setVisibility(View.GONE);
+        }
     }
 
     /* ------------------- edges and colors ------------------- */
@@ -487,7 +520,9 @@ public class SettingsActivity extends Activity {
                 getString(R.string.preset_modern),
                 getString(R.string.preset_sharp),
                 getString(R.string.preset_glass),
-                getString(R.string.preset_contrast)
+                getString(R.string.preset_contrast),
+                getString(R.string.preset_pitchBlack),
+                getString(R.string.preset_transparentGlass)
         };
 
         new AlertDialog.Builder(this)
@@ -573,6 +608,41 @@ public class SettingsActivity extends Activity {
                 AndroidSettings.ELEMENT_COLOR_PREF(this).clear();
                 AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
             }
+            case 5 -> { // Pitch Black
+                AndroidSettings.THEME_PREF(this).set(AndroidSettings.Theme.BLACK);
+                AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
+                AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(12);
+                AndroidSettings.ELEMENT_PADDING_PREF(this).set(8);
+                AndroidSettings.ELEMENT_SPACING_PREF(this).set(6);
+                AndroidSettings.SHOW_ELEMENT_BORDER_PREF(this).set(true);
+                AndroidSettings.ELEMENT_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.OVERALL_EDGES_PREF(this).set(AndroidSettings.OverallEdges.ROUNDED);
+                AndroidSettings.OVERALL_ROUNDED_AMOUNT_PREF(this).set(18);
+                AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).set(true);
+                AndroidSettings.OVERALL_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
+                AndroidSettings.ELEMENT_COLOR_PREF(this).clear();
+                AndroidSettings.BORDER_COLOR_PREF(this).clear();
+                AndroidSettings.OVERALL_BORDER_COLOR_PREF(this).clear();
+            }
+            case 6 -> { // Transparent Glass
+                AndroidSettings.THEME_PREF(this).set(AndroidSettings.Theme.GLASS);
+                AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
+                AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(16);
+                AndroidSettings.ELEMENT_PADDING_PREF(this).set(10);
+                AndroidSettings.ELEMENT_SPACING_PREF(this).set(6);
+                AndroidSettings.SHOW_ELEMENT_BORDER_PREF(this).set(true);
+                AndroidSettings.ELEMENT_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.OVERALL_EDGES_PREF(this).set(AndroidSettings.OverallEdges.ROUNDED);
+                AndroidSettings.OVERALL_ROUNDED_AMOUNT_PREF(this).set(24);
+                AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).set(true);
+                AndroidSettings.OVERALL_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.GLASS_BLUR_PREF(this).set(28);
+                AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
+                AndroidSettings.ELEMENT_COLOR_PREF(this).clear();
+                AndroidSettings.BORDER_COLOR_PREF(this).clear();
+                AndroidSettings.OVERALL_BORDER_COLOR_PREF(this).clear();
+            }
         }
     }
 
@@ -612,6 +682,7 @@ public class SettingsActivity extends Activity {
             uiPrefs.put("overall_rounded_amount", AndroidSettings.OVERALL_ROUNDED_AMOUNT_PREF(this).get());
             uiPrefs.put("dialog_position", AndroidSettings.DIALOG_POSITION_PREF(this).get().name().toLowerCase());
             uiPrefs.put("dialog_dim", AndroidSettings.DIALOG_DIM_PREF(this).get());
+            uiPrefs.put("glass_blur_radius", AndroidSettings.GLASS_BLUR_PREF(this).get());
             uiPrefs.put("close_on_outside_tap", AndroidSettings.CLOSE_ON_OUTSIDE_TAP_PREF(this).get());
             customisation.put("ui_preferences", uiPrefs);
 
@@ -747,6 +818,10 @@ public class SettingsActivity extends Activity {
                 if (uiPrefsObj.has("dialog_dim")) {
                     int dim = uiPrefsObj.getInt("dialog_dim");
                     if (dim >= -1 && dim <= 100) editor.putInt("dialog_dim", dim);
+                }
+                if (uiPrefsObj.has("glass_blur_radius")) {
+                    int blur = uiPrefsObj.getInt("glass_blur_radius");
+                    if (blur >= 0 && blur <= 60) editor.putInt("glass_blur_radius", blur);
                 }
                 if (uiPrefsObj.has("close_on_outside_tap")) {
                     editor.putBoolean("close_on_outside_tap", uiPrefsObj.getBoolean("close_on_outside_tap"));

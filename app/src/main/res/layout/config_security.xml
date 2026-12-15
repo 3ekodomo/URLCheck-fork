@@ -37,4 +37,11 @@
         android:layout_marginTop="@dimen/smallPadding"
         android:text="@string/mSec_cfgNested" />
 
+    <Switch
+        android:id="@+id/sec_shortener"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/smallPadding"
+        android:text="@string/mSec_cfgShortener" />
+
 </LinearLayout>

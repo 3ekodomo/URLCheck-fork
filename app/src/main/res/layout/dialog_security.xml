@@ -35,6 +35,16 @@
             android:minHeight="0dp"
             android:text="@string/mSec_extractUrl"
             android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btn_strip_userinfo"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="0dp"
+            android:text="@string/mSec_stripUserinfo"
+            android:visibility="gone" />
     </LinearLayout>
 
 </LinearLayout>

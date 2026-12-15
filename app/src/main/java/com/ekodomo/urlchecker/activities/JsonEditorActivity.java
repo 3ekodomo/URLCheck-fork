@@ -62,8 +62,15 @@ public class JsonEditorActivity extends Activity {
         }
 
         try {
-            // this is a bit dangerous
-            provider = ((Class<JsonEditorInterface>) getIntent().getSerializableExtra(EXTRA_CLASS)).getConstructor(Activity.class).newInstance(this);
+            Object rawExtra = getIntent().getSerializableExtra(EXTRA_CLASS);
+            if (!(rawExtra instanceof Class<?> clazz)
+                    || !JsonEditorInterface.class.isAssignableFrom(clazz)
+                    || clazz.isInterface()
+                    || java.lang.reflect.Modifier.isAbstract(clazz.getModifiers())
+                    || clazz.getClassLoader() != JsonEditorInterface.class.getClassLoader()) {
+                throw new SecurityException("Disallowed JsonEditorInterface class: " + rawExtra);
+            }
+            provider = clazz.asSubclass(JsonEditorInterface.class).getConstructor(Activity.class).newInstance(this);
         } catch (Exception e) {
             AndroidUtils.assertError("Unable to instantiate the JsonEditorInterface", e);
             Toast.makeText(this, R.string.invalid, Toast.LENGTH_SHORT).show();

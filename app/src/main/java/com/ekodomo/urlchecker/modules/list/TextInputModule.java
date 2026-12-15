@@ -19,9 +19,11 @@ import android.text.SpannableStringBuilder;
 import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.net.IDN;
 
@@ -34,6 +36,7 @@ import com.ekodomo.urlchecker.modules.AModuleDialog;
 import com.ekodomo.urlchecker.modules.DescriptionConfig;
 import com.ekodomo.urlchecker.url.UrlData;
 import com.ekodomo.urlchecker.utilities.methods.AndroidUtils;
+import com.ekodomo.urlchecker.utilities.methods.UrlUtils;
 
 /** This module shows the current url and allows manual editing */
 public class TextInputModule extends AModuleData {
@@ -96,7 +99,8 @@ class TextInputDialog extends AModuleDialog {
         // init view with padding so text doesn't touch dialog edges
         int pad = Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 16, getActivity().getResources().getDisplayMetrics()));
-        var container = new FrameLayout(getActivity());
+        var container = new LinearLayout(getActivity());
+        container.setOrientation(LinearLayout.VERTICAL);
         container.setPadding(pad, pad / 2, pad, 0);
 
         var editText = new EditText(getActivity());
@@ -108,6 +112,33 @@ class TextInputDialog extends AModuleDialog {
         else editText.setSelection(0, editText.length());
         editText.requestFocus();
         container.addView(editText);
+
+        var quickBar = new LinearLayout(getActivity());
+        quickBar.setOrientation(LinearLayout.HORIZONTAL);
+        var btnDecode = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+        btnDecode.setText(R.string.mInput_decodeUrl);
+        btnDecode.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        btnDecode.setOnClickListener(v -> {
+            String decoded = UrlUtils.decode(editText.getText().toString());
+            editText.setText(decoded);
+            editText.setSelection(decoded.length());
+        });
+
+        var btnCopyHost = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+        btnCopyHost.setText(R.string.mInput_copyHost);
+        btnCopyHost.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        btnCopyHost.setOnClickListener(v -> {
+            String host = Uri.parse(editText.getText().toString().trim()).getHost();
+            if (host != null && !host.isEmpty()) {
+                AndroidUtils.copyToClipboard(getActivity(),
+                        getActivity().getString(R.string.mInput_hostCopied, host), host);
+            } else {
+                Toast.makeText(getActivity(), R.string.invalid, Toast.LENGTH_SHORT).show();
+            }
+        });
+        quickBar.addView(btnDecode);
+        quickBar.addView(btnCopyHost);
+        container.addView(quickBar);
 
         // init dialog
         DialogInterface.OnClickListener accept = (d, w) -> setUrl(new UrlData(editText.getText().toString()).disableUpdates());

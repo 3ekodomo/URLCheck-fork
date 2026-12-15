@@ -123,6 +123,7 @@ class VirusTotalConfig extends AModuleConfig {
                 // check
                 var user = VirusTotalUtility.getUser(api_key.get());
                 getActivity().runOnUiThread(() -> {
+                    if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
                     // display result
                     testing.setVisibility(View.GONE);
                     test.setEnabled(true);
@@ -177,8 +178,12 @@ class VirusTotalDialog extends AModuleDialog {
     }
 
     @Override
+    public void onPrepareUrl(UrlData urlData) {
+        scanning = false;
+    }
+
+    @Override
     public void onDisplayUrl(UrlData urlData) {
-        // TODO: cancel on onPrepare
         scanning = false;
         result = null;
         updateUI();
@@ -211,7 +216,10 @@ class VirusTotalDialog extends AModuleDialog {
             if (response != null) {
                 result = response;
                 scanning = false;
-                getActivity().runOnUiThread(this::updateUI);
+                getActivity().runOnUiThread(() -> {
+                    if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
+                    updateUI();
+                });
                 return;
             }
 
@@ -220,6 +228,7 @@ class VirusTotalDialog extends AModuleDialog {
                 Thread.sleep(RETRY_TIMEOUT);
             } catch (InterruptedException e) {
                 AndroidUtils.assertError("You may not rest now, there are monsters nearby", e);
+                return;
             }
         }
 
@@ -242,8 +251,8 @@ class VirusTotalDialog extends AModuleDialog {
             } else {
                 // result available
                 if (result.error != null) {
-                    // an error ocurred
-                    setResult(result.error, Color.TRANSPARENT);
+                    // an error occurred
+                    setResult(result.error, R.color.bad);
                     btn_scan.setEnabled(true);
                 } else {
                     // valid result

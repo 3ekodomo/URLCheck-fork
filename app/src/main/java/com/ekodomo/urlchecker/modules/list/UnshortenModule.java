@@ -166,6 +166,7 @@ class UnshortenDialog extends AModuleDialog {
             if (!result.success()) {
                 // server error, maybe too many checks
                 getActivity().runOnUiThread(() -> {
+                    if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
                     info.setText(getActivity().getString(R.string.mUnshort_error, result.error()));
                     AndroidUtils.setRoundedColor(R.color.warning, info);
                     // allow retries
@@ -174,6 +175,7 @@ class UnshortenDialog extends AModuleDialog {
             } else if (Objects.equals(result.finalUrl(), getUrl())) {
                 // same, nothing to replace
                 getActivity().runOnUiThread(() -> {
+                    if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
                     info.setText(getActivity().getString(R.string.mUnshort_notFound));
                     if (result.remainingCalls() <= result.usageLimit() / 2)
                         info.append(" (" + getActivity().getString(R.string.mUnshort_pending, result.remainingCalls(), result.usageLimit()) + ")");
@@ -182,6 +184,7 @@ class UnshortenDialog extends AModuleDialog {
             } else {
                 // correct, replace
                 getActivity().runOnUiThread(() -> {
+                    if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
 
                     if (!disableUpdates) {
                         // unshort to new url
@@ -210,6 +213,7 @@ class UnshortenDialog extends AModuleDialog {
             }
 
             getActivity().runOnUiThread(() -> {
+                if (getActivity().isFinishing() || getActivity().isDestroyed()) return;
                 info.setText(getActivity().getString(R.string.mUnshort_internal, e.getMessage()));
                 AndroidUtils.setRoundedColor(R.color.bad, info);
                 unshort.setEnabled(true);

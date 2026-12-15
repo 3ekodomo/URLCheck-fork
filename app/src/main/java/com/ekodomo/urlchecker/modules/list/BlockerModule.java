@@ -71,7 +71,7 @@ class BlockerDialog extends AModuleDialog {
     private final BoolPref askPref;
     private View blockedBanner;
     private View blockerActions;
-    private boolean bypassed;
+    private String bypassedUrl;
 
     public BlockerDialog(MainDialog dialog) {
         super(dialog);
@@ -92,7 +92,7 @@ class BlockerDialog extends AModuleDialog {
         if (blockerActions != null) blockerActions.setVisibility(View.GONE);
         views.findViewById(R.id.btn_blocker_close).setOnClickListener(v -> getActivity().finish());
         views.findViewById(R.id.btn_blocker_allow).setOnClickListener(v -> {
-            bypassed = true;
+            bypassedUrl = getUrl();
             if (blockedBanner != null) blockedBanner.setVisibility(View.GONE);
             if (blockerActions != null) blockerActions.setVisibility(View.GONE);
             setVisibility(false);
@@ -102,11 +102,11 @@ class BlockerDialog extends AModuleDialog {
 
     @Override
     public void onModifyUrl(UrlData urlData, Function<UrlData, Boolean> setNewUrl) {
-        if (bypassed) {
-            setVisibility(false);
+        String url = urlData.url;
+        if (url != null && url.equals(bypassedUrl)) {
+            hideBlockedUi();
             return;
         }
-        String url = urlData.url;
         String rulesStr = rulesPref.get();
         if (rulesStr.isEmpty() || url == null || url.isEmpty()) {
             hideBlockedUi();
@@ -126,7 +126,8 @@ class BlockerDialog extends AModuleDialog {
             rule = rule.trim();
             if (rule.isEmpty() || rule.startsWith("#")) continue;
 
-            String regex = rule.replace(".", "\\.").replace("+", "\\+")
+            String regex = rule.replace("\\", "\\\\")
+                    .replace(".", "\\.").replace("+", "\\+")
                     .replace("[", "\\[").replace("]", "\\]")
                     .replace("{", "\\{").replace("}", "\\}")
                     .replace("(", "\\(").replace(")", "\\)")
