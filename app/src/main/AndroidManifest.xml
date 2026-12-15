@@ -41,6 +41,9 @@
             android:name=".activities.JsonEditorActivity"
             android:exported="false" />
         <activity
+            android:name=".activities.RecentLinksActivity"
+            android:exported="false" />
+        <activity
             android:name=".dialogs.MainDialog"
             android:clearTaskOnLaunch="true"
             android:excludeFromRecents="true"

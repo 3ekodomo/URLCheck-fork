@@ -49,6 +49,7 @@ public class ModulesActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_modules);
+        DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.a_modules);
         AndroidUtils.configureUp(this);
 

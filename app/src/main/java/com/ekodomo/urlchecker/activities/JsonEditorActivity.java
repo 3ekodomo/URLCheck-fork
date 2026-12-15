@@ -54,6 +54,7 @@ public class JsonEditorActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_json_editor);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.json_editor);
         AndroidUtils.configureUp(this);
 

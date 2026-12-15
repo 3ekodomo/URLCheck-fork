@@ -136,8 +136,23 @@ class TextInputDialog extends AModuleDialog {
                 Toast.makeText(getActivity(), R.string.invalid, Toast.LENGTH_SHORT).show();
             }
         });
+        var btnBookmark = new Button(getActivity(), null, android.R.attr.buttonBarButtonStyle);
+        boolean initialStarred = com.ekodomo.urlchecker.utilities.RecentLinksStore.isStarred(getActivity(), getUrl());
+        btnBookmark.setText(initialStarred ? R.string.mInput_saved : R.string.mInput_save);
+        btnBookmark.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        btnBookmark.setOnClickListener(v -> {
+            String target = editText.getText().toString().trim();
+            if (target.isEmpty()) return;
+            boolean starred = com.ekodomo.urlchecker.utilities.RecentLinksStore.toggleStar(getActivity(), target);
+            btnBookmark.setText(starred ? R.string.mInput_saved : R.string.mInput_save);
+            Toast.makeText(getActivity(),
+                    starred ? R.string.recent_starredToast : R.string.recent_unstarredToast,
+                    Toast.LENGTH_SHORT).show();
+        });
+
         quickBar.addView(btnDecode);
         quickBar.addView(btnCopyHost);
+        quickBar.addView(btnBookmark);
         container.addView(quickBar);
 
         // init dialog

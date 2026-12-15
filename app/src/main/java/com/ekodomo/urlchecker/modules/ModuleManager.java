@@ -2,6 +2,7 @@ package com.ekodomo.urlchecker.modules;
 
 import android.content.Context;
 
+import com.ekodomo.urlchecker.modules.list.AmpCleanerModule;
 import com.ekodomo.urlchecker.modules.list.ChangeLogModule;
 import com.ekodomo.urlchecker.modules.list.ClearUrlModule;
 import com.ekodomo.urlchecker.modules.list.DebugModule;
@@ -13,6 +14,10 @@ import com.ekodomo.urlchecker.modules.list.BlockerModule;
 import com.ekodomo.urlchecker.modules.list.LogModule;
 import com.ekodomo.urlchecker.modules.list.OpenModule;
 import com.ekodomo.urlchecker.modules.list.PatternModule;
+import com.ekodomo.urlchecker.modules.list.PreviewModule;
+import com.ekodomo.urlchecker.modules.list.PrivacyRedirectModule;
+import com.ekodomo.urlchecker.modules.list.QrCodeModule;
+import com.ekodomo.urlchecker.modules.list.RedirectChainModule;
 import com.ekodomo.urlchecker.modules.list.RemoveQueriesModule;
 import com.ekodomo.urlchecker.modules.list.SecurityCheckModule;
 import com.ekodomo.urlchecker.modules.list.StatusModule;
@@ -42,9 +47,13 @@ public class ModuleManager {
 
         modules.add(new HistoryModule());
         modules.add(new StatusModule());
+        modules.add(new RedirectChainModule());
+        modules.add(new PreviewModule());
         modules.add(new UnshortenModule());
         modules.add(new VirusTotalModule());
         modules.add(new ClearUrlModule());
+        modules.add(new AmpCleanerModule());
+        modules.add(new PrivacyRedirectModule());
         modules.add(new RemoveQueriesModule());
         modules.add(new UriPartsModule());
         modules.add(new PatternModule());
@@ -52,6 +61,7 @@ public class ModuleManager {
         modules.add(new BlockerModule());
         modules.add(new WebhookModule());
         modules.add(new SecurityCheckModule());
+        modules.add(new QrCodeModule());
         // new modules should preferably be added directly above this line
         modules.add(new FlagsModule());
         modules.add(new DebugModule());

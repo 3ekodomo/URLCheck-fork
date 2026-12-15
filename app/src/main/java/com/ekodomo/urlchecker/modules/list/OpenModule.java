@@ -165,6 +165,9 @@ class OpenDialog extends AModuleDialog {
         btn_openWith = views.findViewById(R.id.open_with);
         btn_openWith.setOnClickListener(v -> showList());
 
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyOpenCapsuleStyle(
+                openParent, btn_open, btn_openWith, getActivity());
+
         // init openWith popup
         popup = new PopupMenu(getActivity(), btn_open);
         popup.setOnMenuItemClickListener(item -> {

@@ -65,6 +65,7 @@ public class AboutActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_about);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.a_about);
         AndroidUtils.configureUp(this);
 

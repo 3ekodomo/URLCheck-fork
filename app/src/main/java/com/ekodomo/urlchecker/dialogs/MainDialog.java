@@ -186,6 +186,7 @@ public class MainDialog extends Activity {
 
         // end, reset
         updating = 0;
+        com.ekodomo.urlchecker.utilities.RecentLinksStore.record(this, urlData.url);
         // The overall border belongs to the content container; refresh after all modules are added.
         AndroidUtils.setOverallInterfaceStyle(this);
     }
@@ -240,6 +241,7 @@ public class MainDialog extends Activity {
         automationRules = new AutomationRules(this);
 
         // load url (or urls)
+        View surface = findViewById(R.id.overall_interface_surface);
         var links = getOpenUrl();
         switch (links.size()) {
             case 0:
@@ -255,18 +257,22 @@ public class MainDialog extends Activity {
 
                 // show
                 onNewUrl(new UrlData(links.iterator().next()));
+                com.ekodomo.urlchecker.utilities.DialogCustomization.animateDialogEntrance(this);
                 break;
             default:
-                // multiple links, choose
+                // multiple links, choose (hide empty glass surface until user selects one)
+                if (surface != null) surface.setVisibility(View.INVISIBLE);
                 var links_array = links.toArray(new String[0]);
                 new AlertDialog.Builder(this)
                         .setItems(links_array, (dialog, which) -> {
+                            if (surface != null) surface.setVisibility(View.VISIBLE);
 
                             // initialize
                             initializeModules();
 
                             // show
                             onNewUrl(new UrlData(links_array[which]));
+                            com.ekodomo.urlchecker.utilities.DialogCustomization.animateDialogEntrance(this);
                             dialog.dismiss();
                         })
                         .setOnCancelListener(o -> finish())

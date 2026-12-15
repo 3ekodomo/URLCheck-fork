@@ -44,6 +44,7 @@ public class TutorialActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_tutorial);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.tutorial);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

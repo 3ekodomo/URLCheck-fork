@@ -573,5 +573,105 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mInput_copyHost">Copy host</string>
     <string name="mInput_decodeUrl">Decode</string>
     <string name="mInput_hostCopied">Host copied: %s</string>
+    <string name="mInput_save">☆ Save</string>
+    <string name="mInput_saved">★ Saved</string>
     <string name="mWebhook_invalidUrl">Webhook URL must use http:// or https://</string>
+
+    <!-- Privacy Frontends module -->
+    <string name="mPrivacy_name">Privacy Frontends</string>
+    <string name="mPrivacy_desc">Rewrite links from YouTube, Reddit, X/Twitter, Medium, TikTok, Wikipedia, Fandom, IMDb, and Instagram to privacy-respecting open-source frontends.</string>
+    <string name="mPrivacy_auto">Redirect automatically on open</string>
+    <string name="mPrivacy_apply">Switch</string>
+    <string name="mPrivacy_restore">Original</string>
+    <string name="mPrivacy_available">%1$s → %2$s</string>
+    <string name="mPrivacy_applied">Using privacy frontend</string>
+    <string name="mPrivacy_resetDone">Privacy frontend instances reset to defaults</string>
+    <string name="auto_privacyRedirect">Switch to privacy frontend</string>
+
+    <!-- AMP & Mobile Cleaner module -->
+    <string name="mAmp_name">AMP &amp; Mobile Cleaner</string>
+    <string name="mAmp_desc">Strips Google AMP wrappers and mobile subdomains (m.*, mobile.*) back to clean desktop URLs.</string>
+    <string name="mAmp_cfgAmp">Detect &amp; clean Google AMP links</string>
+    <string name="mAmp_cfgMobile">Convert mobile subdomains (m.*, mobile.*) to desktop</string>
+    <string name="mAmp_cfgAuto">Clean automatically on open</string>
+    <string name="mAmp_clean">Clean</string>
+    <string name="mAmp_reasonAmp">AMP link detected</string>
+    <string name="mAmp_reasonMobile">Mobile URL detected</string>
+    <string name="mAmp_reasonBoth">AMP &amp; mobile URL detected</string>
+    <string name="mAmp_cleaned">Cleaned (%s)</string>
+    <string name="auto_cleanAmpMobile">Clean AMP / mobile URL</string>
+
+    <!-- Page Preview & SSL Inspector module -->
+    <string name="mPreview_name">Page Preview &amp; SSL</string>
+    <string name="mPreview_desc">Fetches page title, meta description, content type/file size, canonical link, and HTTPS TLS certificate issuer &amp; expiry without opening a browser.</string>
+    <string name="mPreview_cfgAuto">Auto-fetch preview on open</string>
+    <string name="mPreview_cfgDesc">Show page description</string>
+    <string name="mPreview_cfgSsl">Inspect HTTPS TLS certificate</string>
+    <string name="mPreview_fetch">Preview page</string>
+    <string name="mPreview_refetch">Refresh</string>
+    <string name="mPreview_loading">Fetching preview…</string>
+    <string name="mPreview_error">Preview failed: %s</string>
+    <string name="mPreview_sslInfo">TLS: %1$s (expires %2$s)</string>
+    <string name="mPreview_metaTypeSize">%1$s • %2$s</string>
+    <string name="mPreview_useCanonical">Use canonical URL</string>
+    <string name="auto_fetchPreview">Fetch page preview</string>
+
+    <!-- Redirect Tracer module -->
+    <string name="mTrace_name">Redirect Tracer</string>
+    <string name="mTrace_desc">Follows multi-hop HTTP redirects step by step with loop detection and lets you jump to any hop or the final URL.</string>
+    <string name="mTrace_cfgAutoApply">Automatically apply final URL after tracing</string>
+    <string name="mTrace_cfgMaxHops">Maximum redirect hops:</string>
+    <string name="mTrace_start">Trace redirects</string>
+    <string name="mTrace_retrace">Retrace</string>
+    <string name="mTrace_tracing">Tracing redirects…</string>
+    <string name="mTrace_noRedirects">No redirects (HTTP %d)</string>
+    <string name="mTrace_found">Followed %d redirect(s)</string>
+    <string name="mTrace_loop">Redirect loop detected after %d hop(s)</string>
+    <string name="mTrace_error">Trace failed: %s</string>
+    <string name="mTrace_useFinal">Use final URL</string>
+    <string name="auto_traceRedirects">Trace all redirects</string>
+
+    <!-- QR Code module -->
+    <string name="mQr_name">QR Code</string>
+    <string name="mQr_desc">Generates an offline scannable QR code for the current URL to transfer links across devices.</string>
+    <string name="mQr_show">Show QR code</string>
+    <string name="mQr_tooLong">URL is too long to fit in a QR code (max 458 bytes)</string>
+    <string name="auto_showQr">Show QR code</string>
+
+    <!-- Recent & Saved Links -->
+    <string name="a_recentLinks">Recent &amp; saved links</string>
+    <string name="txt_recentHistory">Save checked links to recent history</string>
+    <string name="hint_searchRecent">Filter recent or saved links…</string>
+    <string name="recent_filterAll">All</string>
+    <string name="recent_filterStarred">★ Starred</string>
+    <string name="recent_clear">Clear</string>
+    <string name="recent_empty">No saved or recent links yet.</string>
+    <string name="recent_star">Star bookmark</string>
+    <string name="recent_unstar">Remove star</string>
+    <string name="recent_starredToast">Saved to starred links</string>
+    <string name="recent_unstarredToast">Removed from starred links</string>
+    <string name="recent_actionInspect">Inspect link</string>
+    <string name="recent_delete">Delete</string>
+    <string name="recent_clearUnstarred">Clear recent (keep starred)</string>
+    <string name="recent_clearAll">Clear all (including starred)</string>
+    <string name="recent_cleared">History cleared</string>
+
+    <!-- Glassmorphism & Ambient Glow + iPhone Glassmorphism + Home Dashboard -->
+    <string name="spin_glassGlowTheme">Glassmorphism &amp; Ambient Glow</string>
+    <string name="txt_iphoneGlass">iPhone Glassmorphism style (iOS)</string>
+    <string name="txt_glowPalette">Ambient glow palette:</string>
+    <string name="glow_aurora">Aurora Cyan</string>
+    <string name="glow_iosCobalt">iOS Cobalt</string>
+    <string name="glow_sunsetViolet">Sunset Violet</string>
+    <string name="glow_emeraldMint">Emerald Mint</string>
+    <string name="glow_roseGold">Rose Gold</string>
+    <string name="preset_glassGlow">Glassmorphism &amp; Ambient Glow</string>
+    <string name="preset_iphoneGlass">iPhone Glassmorphism (iOS)</string>
+    <string name="home_badge_iphoneGlass">%s • iOS Glass</string>
+    <string name="home_sub_checkUrl">Inspect any link</string>
+    <string name="home_sub_clipboard">Paste &amp; inspect</string>
+    <string name="home_sub_modulesCount">%d active</string>
+    <string name="home_sub_recentCount">%d saved</string>
+    <string name="home_sub_automations">Auto rules</string>
+    <string name="home_sub_settings">Themes &amp; glass</string>
 </resources>

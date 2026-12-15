@@ -25,12 +25,41 @@ public interface AndroidSettings {
         AMOLED(3, R.string.spin_amoledTheme),
         BLACK(4, R.string.spin_blackTheme),
         GLASS(5, R.string.spin_glassTheme),
+        GLASS_GLOW(6, R.string.spin_glassGlowTheme),
         ;
 
         private final int id;
         private final int string;
 
         Theme(int id, int string) {
+            this.id = id;
+            this.string = string;
+        }
+
+        @Override
+        public int getId() {
+            return id;
+        }
+
+        @Override
+        public int getStringResource() {
+            return string;
+        }
+    }
+
+    /** Ambient Glow color palettes for Glassmorphism & Ambient Glow theme */
+    enum GlowPalette implements Enums.IdEnum, Enums.StringEnum {
+        AURORA(0, R.string.glow_aurora),
+        IOS_COBALT(1, R.string.glow_iosCobalt),
+        SUNSET_VIOLET(2, R.string.glow_sunsetViolet),
+        EMERALD_MINT(3, R.string.glow_emeraldMint),
+        ROSE_GOLD(4, R.string.glow_roseGold),
+        ;
+
+        private final int id;
+        private final int string;
+
+        GlowPalette(int id, int string) {
             this.id = id;
             this.string = string;
         }
@@ -72,6 +101,7 @@ public interface AndroidSettings {
             case AMOLED -> dialog ? R.style.DialogThemeAmoled : R.style.ActivityThemeAmoled;
             case BLACK -> dialog ? R.style.DialogThemeBlack : R.style.ActivityThemeBlack;
             case GLASS -> dialog ? R.style.DialogThemeGlass : R.style.ActivityThemeGlass;
+            case GLASS_GLOW -> dialog ? R.style.DialogThemeGlassGlow : R.style.ActivityThemeGlassGlow;
         });
     }
 
@@ -156,9 +186,19 @@ public interface AndroidSettings {
         return new IntPref("dialog_dim", -1, cntx);
     }
 
-    /** Background blur radius (in dp) for Transparent Glass theme on Android 12+ (0..60). */
+    /** Background blur radius (in dp) for Glass themes on Android 12+ (0..60). */
     static IntPref GLASS_BLUR_PREF(Context cntx) {
-        return new IntPref("glass_blur_radius", 28, cntx);
+        return new IntPref("glass_blur_radius", 32, cntx);
+    }
+
+    /** Enables iPhone Liquid Glass styling (28dp squircle corners, specular rims, grabber pill, capsule bar). */
+    static BoolPref IPHONE_GLASS_PREF(Context cntx) {
+        return new BoolPref("iphone_glass_mode", false, cntx);
+    }
+
+    /** Selects the luminous ambient glow color palette. */
+    static EnumerationPref<GlowPalette> GLOW_PALETTE_PREF(Context cntx) {
+        return new EnumerationPref<>("ambient_glow_palette", GlowPalette.AURORA, GlowPalette.class, cntx);
     }
 
     static BoolPref CLOSE_ON_OUTSIDE_TAP_PREF(Context cntx) {
@@ -256,33 +296,69 @@ public interface AndroidSettings {
     }
 
     static boolean isGlassTheme(Context cntx) {
-        return getResolvedTheme(cntx) == Theme.GLASS;
+        Theme t = getResolvedTheme(cntx);
+        return t == Theme.GLASS || t == Theme.GLASS_GLOW;
+    }
+
+    static boolean isGlassGlowTheme(Context cntx) {
+        return getResolvedTheme(cntx) == Theme.GLASS_GLOW;
+    }
+
+    static boolean isIphoneGlassMode(Context cntx) {
+        return IPHONE_GLASS_PREF(cntx).get();
+    }
+
+    static boolean usesGlassSurface(Context cntx) {
+        return isGlassTheme(cntx) || isIphoneGlassMode(cntx);
+    }
+
+    static int getGlowPrimaryColor(Context cntx) {
+        return switch (GLOW_PALETTE_PREF(cntx).get()) {
+            case IOS_COBALT -> android.graphics.Color.parseColor("#0A84FF");
+            case SUNSET_VIOLET -> android.graphics.Color.parseColor("#BF5AF2");
+            case EMERALD_MINT -> android.graphics.Color.parseColor("#30D158");
+            case ROSE_GOLD -> android.graphics.Color.parseColor("#FF6482");
+            case AURORA -> android.graphics.Color.parseColor("#00E5FF");
+        };
+    }
+
+    static int getGlowSecondaryColor(Context cntx) {
+        return switch (GLOW_PALETTE_PREF(cntx).get()) {
+            case IOS_COBALT -> android.graphics.Color.parseColor("#5E5CE6");
+            case SUNSET_VIOLET -> android.graphics.Color.parseColor("#FF375F");
+            case EMERALD_MINT -> android.graphics.Color.parseColor("#00C7BE");
+            case ROSE_GOLD -> android.graphics.Color.parseColor("#FFB340");
+            case AURORA -> android.graphics.Color.parseColor("#7C4DFF");
+        };
     }
 
     static String getDefaultOverallBgColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.AMOLED || theme == Theme.BLACK) return "#000000";
-        if (theme == Theme.GLASS) return "#A60D1117";
-        if (theme == Theme.DARK) return "#2B2C30";
-        return "#FFFFFF";
+        if (theme == Theme.GLASS_GLOW) return isIphoneGlassMode(cntx) ? "#A8101624" : "#B80B1020";
+        if (theme == Theme.GLASS) return isIphoneGlassMode(cntx) ? "#A6161B26" : "#B80D1117";
+        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#CC1C1C1E" : "#2B2C30";
+        return isIphoneGlassMode(cntx) ? "#CCF2F2F7" : "#FFFFFF";
     }
 
     static String getDefaultElementColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.BLACK) return "#0A0A0A";
         if (theme == Theme.AMOLED) return "#0D0D0F";
-        if (theme == Theme.GLASS) return "#661F2633";
-        if (theme == Theme.DARK) return "#1E1F24";
-        return "#F4F5F7";
+        if (theme == Theme.GLASS_GLOW) return isIphoneGlassMode(cntx) ? "#4DFFFFFF" : "#591A2538";
+        if (theme == Theme.GLASS) return isIphoneGlassMode(cntx) ? "#40FFFFFF" : "#731F2633";
+        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#592C2C2E" : "#1E1F24";
+        return isIphoneGlassMode(cntx) ? "#B8FFFFFF" : "#F4F5F7";
     }
 
     static String getDefaultBorderColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.BLACK) return "#262626";
         if (theme == Theme.AMOLED) return "#333333";
-        if (theme == Theme.GLASS) return "#4DFFFFFF";
-        if (theme == Theme.DARK) return "#555555";
-        return "#CCCCCC";
+        if (theme == Theme.GLASS_GLOW) return "#73FFFFFF";
+        if (theme == Theme.GLASS) return "#59FFFFFF";
+        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#4DFFFFFF" : "#555555";
+        return isIphoneGlassMode(cntx) ? "#80FFFFFF" : "#CCCCCC";
     }
 
     /**
@@ -321,6 +397,8 @@ public interface AndroidSettings {
         DIALOG_POSITION_PREF(cntx).clear();
         DIALOG_DIM_PREF(cntx).clear();
         GLASS_BLUR_PREF(cntx).clear();
+        IPHONE_GLASS_PREF(cntx).clear();
+        GLOW_PALETTE_PREF(cntx).clear();
 
         if (!allThemes) {
             ELEMENT_COLOR_PREF(cntx).clear();

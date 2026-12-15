@@ -27,6 +27,7 @@ public class AutomationActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_automation);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.a_automations);
         AndroidUtils.configureUp(this);
 

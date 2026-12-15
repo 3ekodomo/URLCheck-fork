@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_main);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
+        applyDashboardStyle();
 
         // mark as seen if required
         VersionManager.check(this);
@@ -42,6 +44,61 @@ public class MainActivity extends Activity {
         // open tutorial if not done yet
         if (!TutorialActivity.DONE(this).get()) {
             PackageUtils.startActivity(new Intent(this, TutorialActivity.class), R.string.toast_noApp, this);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
+        applyDashboardStyle();
+    }
+
+    private void applyDashboardStyle() {
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_hero), this, true);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_sample_pill), this, false);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_check_url), this, true);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_check_clipboard), this, true);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_modules), this, false);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_recent), this, false);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_automations), this, false);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_settings), this, false);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_about), this, false);
+        refreshDashboardMeta();
+    }
+
+    private void refreshDashboardMeta() {
+        android.widget.TextView themeBadge = findViewById(R.id.txt_active_theme_badge);
+        if (themeBadge != null) {
+            String themeLabel = getString(AndroidSettings.THEME_PREF(this).get().getStringResource());
+            if (AndroidSettings.isIphoneGlassMode(this)) {
+                themeLabel = getString(R.string.home_badge_iphoneGlass, themeLabel);
+            }
+            themeBadge.setText(themeLabel);
+            int badgeColor = AndroidSettings.isGlassGlowTheme(this)
+                    ? android.graphics.Color.argb(95,
+                    android.graphics.Color.red(AndroidSettings.getGlowPrimaryColor(this)),
+                    android.graphics.Color.green(AndroidSettings.getGlowPrimaryColor(this)),
+                    android.graphics.Color.blue(AndroidSettings.getGlowPrimaryColor(this)))
+                    : getResources().getColor(R.color.good);
+            AndroidUtils.setRawRoundedColor(badgeColor, themeBadge);
+        }
+
+        android.widget.TextView modCount = findViewById(R.id.txt_modules_count);
+        if (modCount != null) {
+            int enabled = com.ekodomo.urlchecker.modules.ModuleManager.getModules(false, this).size();
+            modCount.setText(getString(R.string.home_sub_modulesCount, enabled));
+        }
+
+        android.widget.TextView recentCount = findViewById(R.id.txt_recent_count);
+        if (recentCount != null) {
+            int total = com.ekodomo.urlchecker.utilities.RecentLinksStore.getAll(this).size();
+            recentCount.setText(getString(R.string.home_sub_recentCount, total));
+        }
+
+        android.widget.TextView verBadge = findViewById(R.id.txt_version_badge);
+        if (verBadge != null) {
+            verBadge.setText("v" + com.ekodomo.urlchecker.BuildConfig.VERSION_NAME);
         }
     }
 
@@ -98,6 +155,10 @@ public class MainActivity extends Activity {
 
     public void openCheckClipboard(View view) {
         PackageUtils.startActivity(new Intent(this, ShortcutsActivity.class), R.string.toast_noApp, this);
+    }
+
+    public void openRecentLinks(View view) {
+        PackageUtils.startActivity(new Intent(this, RecentLinksActivity.class), R.string.toast_noApp, this);
     }
 
     public void openCheckUrl(View view) {

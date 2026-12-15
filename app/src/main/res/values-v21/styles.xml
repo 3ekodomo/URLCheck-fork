@@ -83,10 +83,43 @@
         <item name="colorAccent">?android:attr/colorAccent</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowMinWidthMajor">@android:dimen/dialog_min_width_major</item>
+        <item name="android:windowMinWidthMinor">@android:dimen/dialog_min_width_minor</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:backgroundDimAmount">0.30</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+    </style>
+
+    <style name="ActivityThemeGlassGlow"
+        parent="android:Theme.DeviceDefault">
+        <item name="colorAccent">#00E5FF</item>
+        <item name="android:colorAccent">#00E5FF</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowBackground">#060A14</item>
+        <item name="android:colorBackground">#060A14</item>
+        <item name="android:statusBarColor">#060A14</item>
+        <item name="android:navigationBarColor">#060A14</item>
+    </style>
+
+    <style name="DialogThemeGlassGlow"
+        parent="android:Theme.DeviceDefault.Dialog">
+        <item name="colorAccent">#00E5FF</item>
+        <item name="android:colorAccent">#00E5FF</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowMinWidthMajor">@android:dimen/dialog_min_width_major</item>
+        <item name="android:windowMinWidthMinor">@android:dimen/dialog_min_width_minor</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.42</item>
     </style>
 </resources>

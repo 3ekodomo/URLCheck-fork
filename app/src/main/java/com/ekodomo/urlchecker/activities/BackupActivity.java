@@ -75,6 +75,7 @@ public class BackupActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_backup);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.btn_backupRestore);
         AndroidUtils.configureUp(this);
 

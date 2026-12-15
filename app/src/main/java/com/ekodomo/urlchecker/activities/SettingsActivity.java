@@ -65,6 +65,7 @@ public class SettingsActivity extends Activity {
         AndroidSettings.setTheme(this, false);
         LocaleUtils.setLocale(this);
         setContentView(R.layout.activity_settings);
+        DialogCustomization.applyActivityBackground(this);
         setTitle(R.string.a_settings);
         AndroidUtils.configureUp(this);
 
@@ -121,7 +122,6 @@ public class SettingsActivity extends Activity {
     private void refreshLivePreview() {
         View surface = findViewById(R.id.preview_surface);
         View content = findViewById(R.id.preview_content);
-        View overlay = findViewById(R.id.preview_border_overlay);
         View elUrl = findViewById(R.id.preview_el_url);
         View elStatus = findViewById(R.id.preview_el_status);
         View sep = findViewById(R.id.preview_sep_1);
@@ -130,12 +130,17 @@ public class SettingsActivity extends Activity {
 
         View wrapper = findViewById(R.id.preview_wrapper);
         if (wrapper != null) {
-            boolean translucent = AndroidSettings.isGlassTheme(this)
+            boolean usesGlass = AndroidSettings.usesGlassSurface(this)
                     || Color.alpha(DialogCustomization.getOverallBgColor(this)) < 255;
-            if (translucent) {
+            if (usesGlass) {
                 int pad = Math.round(TypedValue.applyDimension(
-                        TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics()));
-                wrapper.setBackgroundResource(R.drawable.preview_glass_backdrop);
+                        TypedValue.COMPLEX_UNIT_DIP, 10, getResources().getDisplayMetrics()));
+                if (AndroidSettings.isGlassGlowTheme(this) || AndroidSettings.isIphoneGlassMode(this)) {
+                    wrapper.setBackground(new com.ekodomo.urlchecker.utilities.AmbientGlowDrawable(
+                            AndroidSettings.GLOW_PALETTE_PREF(this).get(), true));
+                } else {
+                    wrapper.setBackgroundResource(R.drawable.preview_glass_backdrop);
+                }
                 wrapper.setPadding(pad, pad, pad, pad);
             } else {
                 int bottomPad = getResources().getDimensionPixelSize(R.dimen.smallPadding);
@@ -144,7 +149,13 @@ public class SettingsActivity extends Activity {
             }
         }
 
-        DialogCustomization.applyOverallToViews(surface, content, overlay, this);
+        DialogCustomization.updateGrabberPill(
+                findViewById(R.id.preview_grabber_container),
+                findViewById(R.id.preview_grabber_pill),
+                AndroidSettings.isIphoneGlassMode(this),
+                this
+        );
+        DialogCustomization.applyOverallToViews(surface, content, null, this);
         boolean customEl = DialogCustomization.hasCustomElementStyle(this);
         if (sep != null) sep.setVisibility(customEl ? View.GONE : View.VISIBLE);
 
@@ -189,6 +200,30 @@ public class SettingsActivity extends Activity {
                 value -> AndroidSettings.reload(SettingsActivity.this)
         );
 
+        Switch iphoneGlassSwitch = findViewById(R.id.iphone_glass_mode);
+        if (iphoneGlassSwitch != null) {
+            iphoneGlassSwitch.setChecked(AndroidSettings.IPHONE_GLASS_PREF(this).get());
+            iphoneGlassSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(isChecked);
+                AndroidSettings.markForReloading(this);
+                updateGlassControlsVisibility();
+                updateElementStylingVisibility();
+                updateElementBorderVisibility();
+                updateOverallBorderVisibility();
+                refreshColorFields();
+                refreshLivePreview();
+            });
+        }
+
+        AndroidSettings.GLOW_PALETTE_PREF(this).attachToSpinner(
+                findViewById(R.id.ambient_glow_palette),
+                value -> {
+                    AndroidSettings.markForReloading(this);
+                    DialogCustomization.applyActivityBackground(this);
+                    refreshLivePreview();
+                }
+        );
+
         AndroidSettings.DIALOG_POSITION_PREF(this).attachToSpinner(
                 findViewById(R.id.dialog_position),
                 null
@@ -219,22 +254,27 @@ public class SettingsActivity extends Activity {
                 seekBarValue -> seekBarValue == 0 ? -1 : seekBarValue - 1
         );
 
+        AndroidSettings.GLASS_BLUR_PREF(this).attachToSeekBar(
+                findViewById(R.id.glass_blur_value),
+                findViewById(R.id.glass_blur_label),
+                prefValue -> Pair.create(Math.max(0, Math.min(60, prefValue)),
+                        prefValue <= 0 ? getString(R.string.txt_off) : prefValue + "dp"),
+                seekBarValue -> seekBarValue
+        );
+        updateGlassControlsVisibility();
+    }
+
+    private void updateGlassControlsVisibility() {
+        View glowContainer = findViewById(R.id.glow_palette_container);
+        if (glowContainer != null) {
+            boolean showGlow = AndroidSettings.isGlassGlowTheme(this) || AndroidSettings.isIphoneGlassMode(this);
+            glowContainer.setVisibility(showGlow ? View.VISIBLE : View.GONE);
+        }
         View glassBlurContainer = findViewById(R.id.glass_blur_container);
         View glassBlurSeek = findViewById(R.id.glass_blur_value);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && AndroidSettings.isGlassTheme(this)) {
-            glassBlurContainer.setVisibility(View.VISIBLE);
-            glassBlurSeek.setVisibility(View.VISIBLE);
-            AndroidSettings.GLASS_BLUR_PREF(this).attachToSeekBar(
-                    findViewById(R.id.glass_blur_value),
-                    findViewById(R.id.glass_blur_label),
-                    prefValue -> Pair.create(Math.max(0, Math.min(60, prefValue)),
-                            prefValue <= 0 ? getString(R.string.txt_off) : prefValue + "dp"),
-                    seekBarValue -> seekBarValue
-            );
-        } else {
-            glassBlurContainer.setVisibility(View.GONE);
-            glassBlurSeek.setVisibility(View.GONE);
-        }
+        boolean showBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && AndroidSettings.usesGlassSurface(this);
+        if (glassBlurContainer != null) glassBlurContainer.setVisibility(showBlur ? View.VISIBLE : View.GONE);
+        if (glassBlurSeek != null) glassBlurSeek.setVisibility(showBlur ? View.VISIBLE : View.GONE);
     }
 
     /* ------------------- edges and colors ------------------- */
@@ -334,9 +374,9 @@ public class SettingsActivity extends Activity {
         setupColorField(
                 findViewById(R.id.element_color),
                 findViewById(R.id.element_color_swatch),
-                AndroidSettings.ELEMENT_COLOR_PREF(this),
+                "element_color",
                 getString(R.string.txt_element_color),
-                AndroidSettings.getDefaultElementColor(this),
+                () -> AndroidSettings.getDefaultElementColor(this),
                 () -> {
                     updateElementStylingVisibility();
                     refreshLivePreview();
@@ -345,25 +385,25 @@ public class SettingsActivity extends Activity {
         setupColorField(
                 findViewById(R.id.border_color),
                 findViewById(R.id.border_color_swatch),
-                AndroidSettings.BORDER_COLOR_PREF(this),
+                "border_color",
                 getString(R.string.txt_border_color),
-                AndroidSettings.getDefaultBorderColor(this),
+                () -> AndroidSettings.getDefaultBorderColor(this),
                 this::refreshLivePreview
         );
         setupColorField(
                 findViewById(R.id.overall_bg_color),
                 findViewById(R.id.overall_bg_color_swatch),
-                AndroidSettings.OVERALL_BG_COLOR_PREF(this),
+                "overall_bg_color",
                 getString(R.string.txt_overall_bg_color),
-                AndroidSettings.getDefaultOverallBgColor(this),
+                () -> AndroidSettings.getDefaultOverallBgColor(this),
                 this::refreshLivePreview
         );
         setupColorField(
                 findViewById(R.id.overall_border_color),
                 findViewById(R.id.overall_border_color_swatch),
-                AndroidSettings.OVERALL_BORDER_COLOR_PREF(this),
+                "overall_border_color",
                 getString(R.string.txt_overall_border_color),
-                AndroidSettings.getDefaultOverallBorderColor(this),
+                () -> AndroidSettings.getDefaultOverallBorderColor(this),
                 this::refreshLivePreview
         );
 
@@ -376,6 +416,7 @@ public class SettingsActivity extends Activity {
 
     private void configureBehavior() {
         AndroidSettings.CLOSE_ON_OUTSIDE_TAP_PREF(this).attachToSwitch(findViewById(R.id.close_on_outside_tap));
+        com.ekodomo.urlchecker.utilities.RecentLinksStore.ENABLED_PREF(this).attachToSwitch(findViewById(R.id.recent_links_enabled));
         Animations.ANIMATIONS(this).attachToSwitch(findViewById(R.id.animations));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -385,18 +426,55 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private void setupColorField(EditText editText, View swatch, StringPref pref,
-                                 String title, String defaultHex, Runnable onAfterChange) {
+    private boolean suppressColorWatcher = false;
+
+    private StringPref colorPrefFor(String baseName, String defaultHex) {
+        return new StringPref(AndroidSettings.themeColorKey(this, baseName), defaultHex, this);
+    }
+
+    private void refreshColorFields() {
+        refreshSingleColorField(findViewById(R.id.element_color), findViewById(R.id.element_color_swatch),
+                "element_color", AndroidSettings.getDefaultElementColor(this));
+        refreshSingleColorField(findViewById(R.id.border_color), findViewById(R.id.border_color_swatch),
+                "border_color", AndroidSettings.getDefaultBorderColor(this));
+        refreshSingleColorField(findViewById(R.id.overall_bg_color), findViewById(R.id.overall_bg_color_swatch),
+                "overall_bg_color", AndroidSettings.getDefaultOverallBgColor(this));
+        refreshSingleColorField(findViewById(R.id.overall_border_color), findViewById(R.id.overall_border_color_swatch),
+                "overall_border_color", AndroidSettings.getDefaultOverallBorderColor(this));
+    }
+
+    private void refreshSingleColorField(EditText editText, View swatch, String baseName, String defaultHex) {
+        if (editText == null || swatch == null) return;
         int swatchRadius = Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 6, getResources().getDisplayMetrics()));
-        String initial = pref.get();
-        editText.setText(initial);
+        String val = colorPrefFor(baseName, defaultHex).get();
+        suppressColorWatcher = true;
+        editText.setError(null);
+        editText.setText(val);
+        suppressColorWatcher = false;
         ColorPickerDialog.applySwatchBackground(swatch,
-                DialogCustomization.parseColor(initial, defaultHex), swatchRadius);
+                DialogCustomization.parseColor(val, defaultHex), swatchRadius);
+    }
+
+    private void setupColorField(EditText editText, View swatch, String baseName,
+                                 String title, com.ekodomo.urlchecker.utilities.methods.JavaUtils.Supplier<String> defaultHexSupplier,
+                                 Runnable onAfterChange) {
+        int swatchRadius = Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 6, getResources().getDisplayMetrics()));
+        String initialDefault = defaultHexSupplier.get();
+        String initial = colorPrefFor(baseName, initialDefault).get();
+        suppressColorWatcher = true;
+        editText.setText(initial);
+        suppressColorWatcher = false;
+        ColorPickerDialog.applySwatchBackground(swatch,
+                DialogCustomization.parseColor(initial, initialDefault), swatchRadius);
 
         editText.addTextChangedListener(new DefaultTextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
+                if (suppressColorWatcher) return;
+                String defaultHex = defaultHexSupplier.get();
+                StringPref pref = colorPrefFor(baseName, defaultHex);
                 String raw = s.toString().trim();
                 if (raw.isEmpty()) {
                     editText.setError(null);
@@ -408,7 +486,11 @@ public class SettingsActivity extends Activity {
                 String normalized = DialogCustomization.normalizeHexColor(raw);
                 if (normalized != null) {
                     editText.setError(null);
-                    pref.set(normalized);
+                    if (normalized.equalsIgnoreCase(defaultHex) && !AndroidSettings.isThemeColorCustomized(SettingsActivity.this, baseName)) {
+                        pref.clear();
+                    } else {
+                        pref.set(normalized);
+                    }
                     ColorPickerDialog.applySwatchBackground(swatch, Color.parseColor(normalized), swatchRadius);
                     if (onAfterChange != null) onAfterChange.run();
                 } else {
@@ -417,21 +499,26 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        swatch.setOnClickListener(v -> ColorPickerDialog.show(
-                this,
-                title,
-                pref.get(),
-                defaultHex,
-                chosenHex -> {
-                    editText.setError(null);
-                    editText.setText(chosenHex);
-                    editText.setSelection(chosenHex.length());
-                }
-        ));
+        swatch.setOnClickListener(v -> {
+            String defaultHex = defaultHexSupplier.get();
+            StringPref pref = colorPrefFor(baseName, defaultHex);
+            ColorPickerDialog.show(
+                    this,
+                    title,
+                    pref.get(),
+                    defaultHex,
+                    chosenHex -> {
+                        editText.setError(null);
+                        editText.setText(chosenHex);
+                        editText.setSelection(chosenHex.length());
+                    }
+            );
+        });
     }
 
     private void updateElementBorderVisibility() {
-        boolean enabled = AndroidSettings.SHOW_ELEMENT_BORDER_PREF(this).get();
+        boolean enabled = AndroidSettings.SHOW_ELEMENT_BORDER_PREF(this).get()
+                || AndroidSettings.usesGlassSurface(this);
         int vis = enabled ? View.VISIBLE : View.GONE;
         findViewById(R.id.border_color_container).setVisibility(vis);
         findViewById(R.id.element_border_width_container).setVisibility(vis);
@@ -462,7 +549,8 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateOverallBorderVisibility() {
-        boolean enabled = AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).get();
+        boolean enabled = AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).get()
+                || AndroidSettings.usesGlassSurface(this);
         int vis = enabled ? View.VISIBLE : View.GONE;
         findViewById(R.id.overall_border_color_container).setVisibility(vis);
         findViewById(R.id.overall_border_width_container).setVisibility(vis);
@@ -522,7 +610,9 @@ public class SettingsActivity extends Activity {
                 getString(R.string.preset_glass),
                 getString(R.string.preset_contrast),
                 getString(R.string.preset_pitchBlack),
-                getString(R.string.preset_transparentGlass)
+                getString(R.string.preset_transparentGlass),
+                getString(R.string.preset_glassGlow),
+                getString(R.string.preset_iphoneGlass)
         };
 
         new AlertDialog.Builder(this)
@@ -541,6 +631,7 @@ public class SettingsActivity extends Activity {
         switch (presetIndex) {
             case 0 -> AndroidSettings.resetUiCustomization(this, false);
             case 1 -> { // Modern Rounded Cards
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
                 AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
                 AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(14);
                 AndroidSettings.ELEMENT_PADDING_PREF(this).set(8);
@@ -555,6 +646,7 @@ public class SettingsActivity extends Activity {
                 AndroidSettings.OVERALL_BORDER_COLOR_PREF(this).clear();
             }
             case 2 -> { // Crisp Minimal (Sharp)
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
                 AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.SHARP);
                 AndroidSettings.ELEMENT_PADDING_PREF(this).set(8);
                 AndroidSettings.ELEMENT_SPACING_PREF(this).set(4);
@@ -569,6 +661,7 @@ public class SettingsActivity extends Activity {
                 AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
             }
             case 3 -> { // Soft Translucent
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
                 AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
                 AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(16);
                 AndroidSettings.ELEMENT_PADDING_PREF(this).set(10);
@@ -592,6 +685,7 @@ public class SettingsActivity extends Activity {
                 }
             }
             case 4 -> { // High Contrast
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
                 AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
                 AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(8);
                 AndroidSettings.ELEMENT_PADDING_PREF(this).set(10);
@@ -610,6 +704,7 @@ public class SettingsActivity extends Activity {
             }
             case 5 -> { // Pitch Black
                 AndroidSettings.THEME_PREF(this).set(AndroidSettings.Theme.BLACK);
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
                 AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
                 AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(12);
                 AndroidSettings.ELEMENT_PADDING_PREF(this).set(8);
@@ -627,6 +722,7 @@ public class SettingsActivity extends Activity {
             }
             case 6 -> { // Transparent Glass
                 AndroidSettings.THEME_PREF(this).set(AndroidSettings.Theme.GLASS);
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
                 AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
                 AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(16);
                 AndroidSettings.ELEMENT_PADDING_PREF(this).set(10);
@@ -638,6 +734,48 @@ public class SettingsActivity extends Activity {
                 AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).set(true);
                 AndroidSettings.OVERALL_BORDER_WIDTH_PREF(this).set(1);
                 AndroidSettings.GLASS_BLUR_PREF(this).set(28);
+                AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
+                AndroidSettings.ELEMENT_COLOR_PREF(this).clear();
+                AndroidSettings.BORDER_COLOR_PREF(this).clear();
+                AndroidSettings.OVERALL_BORDER_COLOR_PREF(this).clear();
+            }
+            case 7 -> { // Glassmorphism & Ambient Glow
+                AndroidSettings.THEME_PREF(this).set(AndroidSettings.Theme.GLASS_GLOW);
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(false);
+                AndroidSettings.GLOW_PALETTE_PREF(this).set(AndroidSettings.GlowPalette.AURORA);
+                AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
+                AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(16);
+                AndroidSettings.ELEMENT_PADDING_PREF(this).set(10);
+                AndroidSettings.ELEMENT_SPACING_PREF(this).set(6);
+                AndroidSettings.SHOW_ELEMENT_BORDER_PREF(this).set(true);
+                AndroidSettings.ELEMENT_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.OVERALL_EDGES_PREF(this).set(AndroidSettings.OverallEdges.ROUNDED);
+                AndroidSettings.OVERALL_ROUNDED_AMOUNT_PREF(this).set(24);
+                AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).set(true);
+                AndroidSettings.OVERALL_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.DIALOG_POSITION_PREF(this).set(AndroidSettings.DialogPosition.CENTER);
+                AndroidSettings.GLASS_BLUR_PREF(this).set(34);
+                AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
+                AndroidSettings.ELEMENT_COLOR_PREF(this).clear();
+                AndroidSettings.BORDER_COLOR_PREF(this).clear();
+                AndroidSettings.OVERALL_BORDER_COLOR_PREF(this).clear();
+            }
+            case 8 -> { // iPhone Glassmorphism (iOS Liquid Glass)
+                AndroidSettings.THEME_PREF(this).set(AndroidSettings.Theme.GLASS_GLOW);
+                AndroidSettings.IPHONE_GLASS_PREF(this).set(true);
+                AndroidSettings.GLOW_PALETTE_PREF(this).set(AndroidSettings.GlowPalette.IOS_COBALT);
+                AndroidSettings.EDGES_PREF(this).set(AndroidSettings.Edges.ROUNDED);
+                AndroidSettings.ROUNDED_AMOUNT_PREF(this).set(18);
+                AndroidSettings.ELEMENT_PADDING_PREF(this).set(11);
+                AndroidSettings.ELEMENT_SPACING_PREF(this).set(8);
+                AndroidSettings.SHOW_ELEMENT_BORDER_PREF(this).set(true);
+                AndroidSettings.ELEMENT_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.OVERALL_EDGES_PREF(this).set(AndroidSettings.OverallEdges.ROUNDED);
+                AndroidSettings.OVERALL_ROUNDED_AMOUNT_PREF(this).set(28);
+                AndroidSettings.SHOW_OVERALL_INTERFACE_BORDER_PREF(this).set(true);
+                AndroidSettings.OVERALL_BORDER_WIDTH_PREF(this).set(1);
+                AndroidSettings.DIALOG_POSITION_PREF(this).set(AndroidSettings.DialogPosition.BOTTOM);
+                AndroidSettings.GLASS_BLUR_PREF(this).set(40);
                 AndroidSettings.OVERALL_BG_COLOR_PREF(this).clear();
                 AndroidSettings.ELEMENT_COLOR_PREF(this).clear();
                 AndroidSettings.BORDER_COLOR_PREF(this).clear();
@@ -683,6 +821,8 @@ public class SettingsActivity extends Activity {
             uiPrefs.put("dialog_position", AndroidSettings.DIALOG_POSITION_PREF(this).get().name().toLowerCase());
             uiPrefs.put("dialog_dim", AndroidSettings.DIALOG_DIM_PREF(this).get());
             uiPrefs.put("glass_blur_radius", AndroidSettings.GLASS_BLUR_PREF(this).get());
+            uiPrefs.put("iphone_glass", AndroidSettings.IPHONE_GLASS_PREF(this).get());
+            uiPrefs.put("ambient_glow_palette", AndroidSettings.GLOW_PALETTE_PREF(this).get().name().toLowerCase());
             uiPrefs.put("close_on_outside_tap", AndroidSettings.CLOSE_ON_OUTSIDE_TAP_PREF(this).get());
             customisation.put("ui_preferences", uiPrefs);
 
@@ -822,6 +962,16 @@ public class SettingsActivity extends Activity {
                 if (uiPrefsObj.has("glass_blur_radius")) {
                     int blur = uiPrefsObj.getInt("glass_blur_radius");
                     if (blur >= 0 && blur <= 60) editor.putInt("glass_blur_radius", blur);
+                }
+                if (uiPrefsObj.has("iphone_glass")) {
+                    editor.putBoolean("iphone_glass_mode", uiPrefsObj.getBoolean("iphone_glass"));
+                }
+                if (uiPrefsObj.has("ambient_glow_palette")) {
+                    String glowStr = uiPrefsObj.getString("ambient_glow_palette").toUpperCase();
+                    try {
+                        editor.putInt("ambient_glow_palette", AndroidSettings.GlowPalette.valueOf(glowStr).getId());
+                    } catch (IllegalArgumentException ignored) {
+                    }
                 }
                 if (uiPrefsObj.has("close_on_outside_tap")) {
                     editor.putBoolean("close_on_outside_tap", uiPrefsObj.getBoolean("close_on_outside_tap"));
