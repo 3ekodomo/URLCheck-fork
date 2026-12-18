@@ -3,11 +3,10 @@ package com.ekodomo.urlchecker.utilities;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -19,7 +18,6 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 
 import com.ekodomo.urlchecker.R;
-import com.ekodomo.urlchecker.activities.SettingsActivity;
 import com.ekodomo.urlchecker.utilities.methods.Animations;
 
 /**
@@ -29,12 +27,12 @@ import com.ekodomo.urlchecker.utilities.methods.Animations;
 public final class DialogCustomization {
 
     private static final float DEFAULT_ELEMENT_RADIUS_DP = 12f;
-    private static final float IPHONE_ELEMENT_RADIUS_DP = 18f;
+    private static final float IPHONE_ELEMENT_RADIUS_DP = 12f;
     private static final float DEFAULT_MODULE_CARD_RADIUS_DP = 16f;
-    private static final float IPHONE_MODULE_CARD_RADIUS_DP = 20f;
+    private static final float IPHONE_MODULE_CARD_RADIUS_DP = 16f;
     private static final float DEFAULT_OVERALL_RADIUS_DP = 18f;
-    private static final float GLASS_OVERALL_RADIUS_DP = 22f;
-    private static final float IPHONE_OVERALL_RADIUS_DP = 28f;
+    private static final float GLASS_OVERALL_RADIUS_DP = 20f;
+    private static final float IPHONE_OVERALL_RADIUS_DP = 20f;
     private static final int MAX_OVERALL_RADIUS_DP = 64;
 
     private DialogCustomization() {
@@ -211,13 +209,11 @@ public final class DialogCustomization {
         }
 
         int padDp = clamp(2, 20, AndroidSettings.ELEMENT_PADDING_PREF(context).get());
-        if (isIphone && padDp < 10) padDp = 10;
         int minHPad = dpInt(context, padDp) + strokeWidth;
         int minVPad = dpInt(context, Math.max(3, padDp - 2)) + strokeWidth;
         view.setPadding(minHPad, minVPad, minHPad, minVPad);
 
         int spacingDp = clamp(0, 12, AndroidSettings.ELEMENT_SPACING_PREF(context).get());
-        if (isIphone && spacingDp < 6) spacingDp = 6;
         int spacingPx = dpInt(context, spacingDp) / 2;
         if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams lp) {
             lp.topMargin = spacingPx;
@@ -417,14 +413,13 @@ public final class DialogCustomization {
             return;
         }
 
-        // Use a transparent rounded outline drawable for the window background so custom corners
-        // render cleanly and Android 12+ hardware background blur clips exactly to the rounded shape.
-        float radius = getOverallCornerRadiusPx(activity, true);
-        GradientDrawable transparentWindowBg = new GradientDrawable();
-        transparentWindowBg.setShape(GradientDrawable.RECTANGLE);
-        transparentWindowBg.setColor(Color.TRANSPARENT);
-        transparentWindowBg.setCornerRadius(radius);
-        activity.getWindow().setBackgroundDrawable(transparentWindowBg);
+        if (!AndroidSettings.isGlassTheme(activity)) {
+            var window = activity.getWindow();
+            if (window != null && !(window.getDecorView().getBackground() instanceof ColorDrawable cd
+                    && cd.getColor() == Color.TRANSPARENT)) {
+                window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+        }
 
         applyOverallToViews(surface, interfaceContent, null, activity);
     }
@@ -447,45 +442,24 @@ public final class DialogCustomization {
                 .start();
     }
 
-    /** Applies dialog window width/height, position, dim amount, and hardware glass blur (API 31+). */
+    /** Applies dialog window height, position, dim amount, and hardware glass blur (API 31+). */
     public static void applyWindowOptions(Activity activity) {
         activity.setFinishOnTouchOutside(AndroidSettings.CLOSE_ON_OUTSIDE_TAP_PREF(activity).get());
         var window = activity.getWindow();
         if (window == null) return;
 
         boolean usesGlass = AndroidSettings.usesGlassSurface(activity);
-        boolean customSurface = hasCustomOverallSurface(activity);
         AndroidSettings.DialogPosition pos = AndroidSettings.DIALOG_POSITION_PREF(activity).get();
-
-        if (usesGlass) {
-            window.setFormat(PixelFormat.TRANSLUCENT);
-        }
 
         WindowManager.LayoutParams params = window.getAttributes();
         params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-
-        // When Dynamic (WRAP_CONTENT) width is active with custom glass/transparent window backgrounds
-        // or TOP/BOTTOM gravity, explicitly size to a responsive floating width so OEMs (e.g. HyperOS)
-        // never collapse the dialog into a narrow strip.
-        int widthPref = SettingsActivity.WIDTH_PREF(activity).get();
-        if (widthPref == WindowManager.LayoutParams.WRAP_CONTENT
-                && (customSurface || pos != AndroidSettings.DialogPosition.CENTER)) {
-            DisplayMetrics metrics = new DisplayMetrics();
-            activity.getWindowManager().getDefaultDisplay().getMetrics(metrics);
-            boolean isPortrait = metrics.widthPixels < metrics.heightPixels;
-            float ratio = isPortrait ? 0.92f : 0.72f;
-            int maxWidthPx = dpInt(activity, isPortrait ? 520f : 560f);
-            params.width = Math.min(Math.round(metrics.widthPixels * ratio), maxWidthPx);
-        }
 
         params.gravity = switch (pos) {
             case BOTTOM -> Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
             case TOP -> Gravity.TOP | Gravity.CENTER_HORIZONTAL;
             case CENTER -> Gravity.CENTER;
         };
-        params.y = (pos == AndroidSettings.DialogPosition.BOTTOM || pos == AndroidSettings.DialogPosition.TOP)
-                ? dpInt(activity, 12f)
-                : 0;
+        params.y = 0;
 
         int dim = AndroidSettings.DIALOG_DIM_PREF(activity).get();
         if (dim >= 0) {
@@ -502,14 +476,13 @@ public final class DialogCustomization {
             if (blurPx > 0) {
                 params.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
                 params.setBlurBehindRadius(blurPx);
-                window.setBackgroundBlurRadius(blurPx);
             } else {
                 params.flags &= ~WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
                 params.setBlurBehindRadius(0);
-                window.setBackgroundBlurRadius(0);
             }
         }
         window.setAttributes(params);
+        window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
     }
 
     /** Renders the overall container styling onto arbitrary preview/dialog views. */
@@ -528,7 +501,7 @@ public final class DialogCustomization {
         int strokeWidthPx = effectiveBorder
                 ? dpInt(context, borderEnabled
                         ? clamp(1, 10, AndroidSettings.OVERALL_BORDER_WIDTH_PREF(context).get())
-                        : (isIphone ? 1.5f : 1f))
+                        : 1f)
                 : 0;
 
         if (usesGlass) {
@@ -556,11 +529,11 @@ public final class DialogCustomization {
             surface.setClipToOutline(radius > 0f);
         }
 
-        int extraPad = isIphone ? dpInt(context, 7f) : dpInt(context, 4f);
-        int hPad = Math.max(dpInt(context, 6f), strokeWidthPx + extraPad);
+        int extraPad = dpInt(context, 4f);
+        int hPad = Math.max(dpInt(context, 5f), strokeWidthPx + extraPad);
         int vPad = effectiveBorder
                 ? strokeWidthPx + extraPad
-                : dpInt(context, 5f);
+                : dpInt(context, 4f);
         interfaceContent.setBackground(null);
         interfaceContent.setPadding(hPad, vPad, hPad, vPad);
 

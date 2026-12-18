@@ -188,10 +188,10 @@ public interface AndroidSettings {
 
     /** Background blur radius (in dp) for Glass themes on Android 12+ (0..60). */
     static IntPref GLASS_BLUR_PREF(Context cntx) {
-        return new IntPref("glass_blur_radius", 32, cntx);
+        return new IntPref("glass_blur_radius", 24, cntx);
     }
 
-    /** Enables iPhone Liquid Glass styling (28dp squircle corners, specular rims, grabber pill, capsule bar). */
+    /** Enables iPhone Liquid Glass styling (specular rims, grabber pill, capsule bar). */
     static BoolPref IPHONE_GLASS_PREF(Context cntx) {
         return new BoolPref("iphone_glass_mode", false, cntx);
     }
