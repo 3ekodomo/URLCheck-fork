@@ -12,16 +12,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
-        <!-- Hero Glass Card -->
+        <!-- Hero Liquid Card -->
         <LinearLayout
             android:id="@+id/card_hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="14dp"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="18dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -30,8 +30,8 @@
                 android:orientation="horizontal">
 
                 <ImageButton
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
                     android:background="@android:color/transparent"
                     android:contentDescription="@string/app_name"
                     android:onClick="aboutToast"
@@ -41,7 +41,7 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -50,21 +50,23 @@
                         android:layout_height="wrap_content"
                         android:padding="0dp"
                         android:text="@string/app_name"
-                        android:textSize="20sp"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/txt_active_theme_badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="5dp"
                         android:clickable="true"
                         android:focusable="true"
+                        android:minHeight="24dp"
                         android:onClick="openSettings"
-                        android:paddingStart="8dp"
-                        android:paddingTop="2dp"
-                        android:paddingEnd="8dp"
-                        android:paddingBottom="2dp"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:textColor="@android:color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -73,32 +75,49 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:alpha="0.82"
+                android:layout_marginTop="12dp"
+                android:alpha="0.78"
+                android:lineSpacingExtra="2dp"
                 android:padding="0dp"
                 android:text="@string/txt_info"
                 android:textSize="13sp" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/card_sample_pill"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:clickable="true"
-                android:ellipsize="end"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:maxLines="1"
                 android:minHeight="48dp"
                 android:onClick="openSample"
-                android:paddingStart="12dp"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
                 android:paddingTop="10dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="10dp"
-                android:text="@string/sample_url"
-                android:textColor="?attr/colorAccent"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:padding="0dp"
+                    android:text="@string/sample_url"
+                    android:textColor="?attr/colorAccent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@string/btn_checkUrl"
+                    android:src="@drawable/next"
+                    android:tint="?attr/colorAccent" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Primary Quick Actions Row -->
@@ -116,22 +135,29 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:minHeight="84dp"
+                android:minHeight="104dp"
                 android:onClick="openCheckUrl"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="15dp">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@string/btn_checkUrl"
-                    android:src="@drawable/show"
-                    android:tint="?attr/colorAccent" />
+                <FrameLayout
+                    android:id="@+id/icon_bg_check_url"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/btn_checkUrl"
+                        android:src="@drawable/show"
+                        android:tint="?attr/colorAccent" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:padding="0dp"
                     android:text="@string/btn_checkUrl"
                     android:textSize="14sp"
@@ -141,7 +167,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:alpha="0.72"
+                    android:alpha="0.68"
                     android:padding="0dp"
                     android:text="@string/home_sub_checkUrl"
                     android:textSize="12sp" />
@@ -155,22 +181,29 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:minHeight="84dp"
+                android:minHeight="104dp"
                 android:onClick="openCheckClipboard"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="15dp">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@string/btn_checkClipboard"
-                    android:src="@drawable/copy"
-                    android:tint="?attr/colorAccent" />
+                <FrameLayout
+                    android:id="@+id/icon_bg_check_clipboard"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/btn_checkClipboard"
+                        android:src="@drawable/copy"
+                        android:tint="?attr/colorAccent" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:padding="0dp"
                     android:text="@string/btn_checkClipboard"
                     android:textSize="14sp"
@@ -180,7 +213,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:alpha="0.72"
+                    android:alpha="0.68"
                     android:padding="0dp"
                     android:text="@string/home_sub_clipboard"
                     android:textSize="12sp" />
@@ -202,21 +235,28 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:minHeight="84dp"
+                android:minHeight="100dp"
                 android:onClick="openModulesActivity"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="15dp">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@string/a_modules"
-                    android:src="@drawable/module" />
+                <FrameLayout
+                    android:id="@+id/icon_bg_modules"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/a_modules"
+                        android:src="@drawable/module" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:padding="0dp"
                     android:text="@string/a_modules"
                     android:textSize="14sp"
@@ -227,7 +267,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:alpha="0.72"
+                    android:alpha="0.68"
                     android:padding="0dp"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -240,21 +280,28 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:minHeight="84dp"
+                android:minHeight="100dp"
                 android:onClick="openRecentLinks"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="15dp">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@string/a_recentLinks"
-                    android:src="@drawable/history" />
+                <FrameLayout
+                    android:id="@+id/icon_bg_recent"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/a_recentLinks"
+                        android:src="@drawable/history" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:padding="0dp"
                     android:text="@string/a_recentLinks"
                     android:textSize="14sp"
@@ -265,7 +312,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:alpha="0.72"
+                    android:alpha="0.68"
                     android:padding="0dp"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -286,21 +333,28 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:minHeight="84dp"
+                android:minHeight="100dp"
                 android:onClick="openAutomations"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="15dp">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@string/a_automations"
-                    android:src="@drawable/automation" />
+                <FrameLayout
+                    android:id="@+id/icon_bg_automations"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/a_automations"
+                        android:src="@drawable/automation" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:padding="0dp"
                     android:text="@string/a_automations"
                     android:textSize="14sp"
@@ -310,7 +364,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:alpha="0.72"
+                    android:alpha="0.68"
                     android:padding="0dp"
                     android:text="@string/home_sub_automations"
                     android:textSize="12sp" />
@@ -324,21 +378,28 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:minHeight="84dp"
+                android:minHeight="100dp"
                 android:onClick="openSettings"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="15dp">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@string/a_settings"
-                    android:src="@drawable/settings" />
+                <FrameLayout
+                    android:id="@+id/icon_bg_settings"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/a_settings"
+                        android:src="@drawable/settings" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:padding="0dp"
                     android:text="@string/a_settings"
                     android:textSize="14sp"
@@ -348,7 +409,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:alpha="0.72"
+                    android:alpha="0.68"
                     android:padding="0dp"
                     android:text="@string/home_sub_settings"
                     android:textSize="12sp" />
@@ -363,19 +424,26 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
-            android:minHeight="52dp"
+            android:minHeight="56dp"
             android:onClick="openAbout"
             android:orientation="horizontal"
-            android:paddingStart="14dp"
+            android:paddingStart="15dp"
             android:paddingTop="12dp"
-            android:paddingEnd="14dp"
+            android:paddingEnd="15dp"
             android:paddingBottom="12dp">
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="@string/a_about"
-                android:src="@drawable/about" />
+            <FrameLayout
+                android:id="@+id/icon_bg_about"
+                android:layout_width="34dp"
+                android:layout_height="34dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/a_about"
+                    android:src="@drawable/about" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="0dp"
@@ -391,7 +459,7 @@
                 android:id="@+id/txt_version_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:alpha="0.72"
+                android:alpha="0.68"
                 android:padding="0dp"
                 android:textSize="12sp" />
         </LinearLayout>

@@ -134,6 +134,7 @@ public class RecentLinksActivity extends Activity {
             cardLp.bottomMargin = gap;
             card.setLayoutParams(cardLp);
             DialogCustomization.applyModuleCard(card, this);
+            DialogCustomization.attachLiquidPressFeedback(card);
 
             LinearLayout textCol = new LinearLayout(this);
             textCol.setOrientation(LinearLayout.VERTICAL);

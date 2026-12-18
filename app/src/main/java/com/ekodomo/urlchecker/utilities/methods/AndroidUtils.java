@@ -69,8 +69,12 @@ public interface AndroidUtils {
         setRawRoundedColor(view.getContext().getResources().getColor(color), view);
     }
 
-    /** Sets the background color (raw color) of a view using a rounded box drawable */
+    /** Sets the background color (raw color) of a view using a rounded/liquid pill drawable */
     static void setRawRoundedColor(int color, View view) {
+        if (com.ekodomo.urlchecker.utilities.AndroidSettings.usesGlassSurface(view.getContext())) {
+            com.ekodomo.urlchecker.utilities.DialogCustomization.applyBadgeStyle(view, color, view.getContext());
+            return;
+        }
         var drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setColor(color);

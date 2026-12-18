@@ -335,30 +335,30 @@ public interface AndroidSettings {
     static String getDefaultOverallBgColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.AMOLED || theme == Theme.BLACK) return "#000000";
-        if (theme == Theme.GLASS_GLOW) return isIphoneGlassMode(cntx) ? "#A8101624" : "#B80B1020";
-        if (theme == Theme.GLASS) return isIphoneGlassMode(cntx) ? "#A6161B26" : "#B80D1117";
-        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#CC1C1C1E" : "#2B2C30";
-        return isIphoneGlassMode(cntx) ? "#CCF2F2F7" : "#FFFFFF";
+        if (theme == Theme.GLASS_GLOW) return isIphoneGlassMode(cntx) ? "#DE0B101D" : "#D60A0F1A";
+        if (theme == Theme.GLASS) return isIphoneGlassMode(cntx) ? "#D9101521" : "#CC0E131D";
+        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#E6171921" : "#2B2C30";
+        return isIphoneGlassMode(cntx) ? "#EBF4F7FC" : "#FFFFFF";
     }
 
     static String getDefaultElementColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.BLACK) return "#0A0A0A";
         if (theme == Theme.AMOLED) return "#0D0D0F";
-        if (theme == Theme.GLASS_GLOW) return isIphoneGlassMode(cntx) ? "#4DFFFFFF" : "#591A2538";
-        if (theme == Theme.GLASS) return isIphoneGlassMode(cntx) ? "#40FFFFFF" : "#731F2633";
-        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#592C2C2E" : "#1E1F24";
-        return isIphoneGlassMode(cntx) ? "#B8FFFFFF" : "#F4F5F7";
+        if (theme == Theme.GLASS_GLOW) return isIphoneGlassMode(cntx) ? "#1AFFFFFF" : "#1F26364D";
+        if (theme == Theme.GLASS) return isIphoneGlassMode(cntx) ? "#17FFFFFF" : "#241F293A";
+        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#1FFFFFFF" : "#1E1F24";
+        return isIphoneGlassMode(cntx) ? "#140F172A" : "#F4F5F7";
     }
 
     static String getDefaultBorderColor(Context cntx) {
         Theme theme = getResolvedTheme(cntx);
         if (theme == Theme.BLACK) return "#262626";
         if (theme == Theme.AMOLED) return "#333333";
-        if (theme == Theme.GLASS_GLOW) return "#73FFFFFF";
-        if (theme == Theme.GLASS) return "#59FFFFFF";
-        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#4DFFFFFF" : "#555555";
-        return isIphoneGlassMode(cntx) ? "#80FFFFFF" : "#CCCCCC";
+        if (theme == Theme.GLASS_GLOW) return "#40FFFFFF";
+        if (theme == Theme.GLASS) return "#33FFFFFF";
+        if (theme == Theme.DARK) return isIphoneGlassMode(cntx) ? "#38FFFFFF" : "#555555";
+        return isIphoneGlassMode(cntx) ? "#4DFFFFFF" : "#CCCCCC";
     }
 
     /**

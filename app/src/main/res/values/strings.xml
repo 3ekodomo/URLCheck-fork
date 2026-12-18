@@ -656,22 +656,22 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="recent_clearAll">Clear all (including starred)</string>
     <string name="recent_cleared">History cleared</string>
 
-    <!-- Glassmorphism & Ambient Glow + iPhone Glassmorphism + Home Dashboard -->
-    <string name="spin_glassGlowTheme">Glassmorphism &amp; Ambient Glow</string>
-    <string name="txt_iphoneGlass">iPhone Glassmorphism style (iOS)</string>
-    <string name="txt_glowPalette">Ambient glow palette:</string>
+    <!-- Liquid UI + Ambient Glow + Home Dashboard -->
+    <string name="spin_glassGlowTheme">Liquid UI &amp; Ambient Glow</string>
+    <string name="txt_iphoneGlass">iOS Liquid UI style (meniscus &amp; capsule dock)</string>
+    <string name="txt_glowPalette">Liquid glow palette:</string>
     <string name="glow_aurora">Aurora Cyan</string>
     <string name="glow_iosCobalt">iOS Cobalt</string>
     <string name="glow_sunsetViolet">Sunset Violet</string>
     <string name="glow_emeraldMint">Emerald Mint</string>
     <string name="glow_roseGold">Rose Gold</string>
-    <string name="preset_glassGlow">Glassmorphism &amp; Ambient Glow</string>
-    <string name="preset_iphoneGlass">iPhone Glassmorphism (iOS)</string>
-    <string name="home_badge_iphoneGlass">%s • iOS Glass</string>
+    <string name="preset_glassGlow">Liquid UI &amp; Ambient Glow</string>
+    <string name="preset_iphoneGlass">iOS Liquid UI</string>
+    <string name="home_badge_iphoneGlass">%s • Liquid</string>
     <string name="home_sub_checkUrl">Inspect any link</string>
     <string name="home_sub_clipboard">Paste &amp; inspect</string>
     <string name="home_sub_modulesCount">%d active</string>
     <string name="home_sub_recentCount">%d saved</string>
     <string name="home_sub_automations">Auto rules</string>
-    <string name="home_sub_settings">Themes &amp; glass</string>
+    <string name="home_sub_settings">Themes &amp; liquid</string>
 </resources>

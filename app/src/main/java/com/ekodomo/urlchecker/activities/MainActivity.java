@@ -37,6 +37,17 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         com.ekodomo.urlchecker.utilities.DialogCustomization.applyActivityBackground(this);
         applyDashboardStyle();
+        com.ekodomo.urlchecker.utilities.DialogCustomization.animateDashboardEntrance(
+                this,
+                findViewById(R.id.card_hero),
+                findViewById(R.id.card_check_url),
+                findViewById(R.id.card_check_clipboard),
+                findViewById(R.id.card_modules),
+                findViewById(R.id.card_recent),
+                findViewById(R.id.card_automations),
+                findViewById(R.id.card_settings),
+                findViewById(R.id.card_about)
+        );
 
         // mark as seen if required
         VersionManager.check(this);
@@ -64,6 +75,16 @@ public class MainActivity extends Activity {
         com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_automations), this, false);
         com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_settings), this, false);
         com.ekodomo.urlchecker.utilities.DialogCustomization.applyAppCard(findViewById(R.id.card_about), this, false);
+
+        int primary = AndroidSettings.getGlowPrimaryColor(this);
+        int secondary = AndroidSettings.getGlowSecondaryColor(this);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_check_url), this, primary);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_check_clipboard), this, secondary);
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_modules), this, android.graphics.Color.parseColor("#32ADE6"));
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_recent), this, android.graphics.Color.parseColor("#BF5AF2"));
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_automations), this, android.graphics.Color.parseColor("#FF9F0A"));
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_settings), this, android.graphics.Color.parseColor("#30D158"));
+        com.ekodomo.urlchecker.utilities.DialogCustomization.applyIconWell(findViewById(R.id.icon_bg_about), this, android.graphics.Color.parseColor("#8E8E93"));
         refreshDashboardMeta();
     }
 
@@ -75,13 +96,13 @@ public class MainActivity extends Activity {
                 themeLabel = getString(R.string.home_badge_iphoneGlass, themeLabel);
             }
             themeBadge.setText(themeLabel);
-            int badgeColor = AndroidSettings.isGlassGlowTheme(this)
-                    ? android.graphics.Color.argb(95,
-                    android.graphics.Color.red(AndroidSettings.getGlowPrimaryColor(this)),
-                    android.graphics.Color.green(AndroidSettings.getGlowPrimaryColor(this)),
-                    android.graphics.Color.blue(AndroidSettings.getGlowPrimaryColor(this)))
-                    : getResources().getColor(R.color.good);
-            AndroidUtils.setRawRoundedColor(badgeColor, themeBadge);
+            int badgeColor = AndroidSettings.isGlassGlowTheme(this) || AndroidSettings.isIphoneGlassMode(this)
+                    ? AndroidSettings.getGlowPrimaryColor(this)
+                    : getResources().getColor(R.color.app);
+            AndroidUtils.setRawRoundedColor(android.graphics.Color.argb(175,
+                    android.graphics.Color.red(badgeColor),
+                    android.graphics.Color.green(badgeColor),
+                    android.graphics.Color.blue(badgeColor)), themeBadge);
         }
 
         android.widget.TextView modCount = findViewById(R.id.txt_modules_count);

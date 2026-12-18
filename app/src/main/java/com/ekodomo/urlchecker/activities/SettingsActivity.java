@@ -134,10 +134,19 @@ public class SettingsActivity extends Activity {
                     || Color.alpha(DialogCustomization.getOverallBgColor(this)) < 255;
             if (usesGlass) {
                 int pad = Math.round(TypedValue.applyDimension(
-                        TypedValue.COMPLEX_UNIT_DIP, 10, getResources().getDisplayMetrics()));
+                        TypedValue.COMPLEX_UNIT_DIP, 12, getResources().getDisplayMetrics()));
                 if (AndroidSettings.isGlassGlowTheme(this) || AndroidSettings.isIphoneGlassMode(this)) {
-                    wrapper.setBackground(new com.ekodomo.urlchecker.utilities.AmbientGlowDrawable(
-                            AndroidSettings.GLOW_PALETTE_PREF(this).get(), true));
+                    boolean animate = Animations.ANIMATIONS(this).get();
+                    if (wrapper.getBackground() instanceof com.ekodomo.urlchecker.utilities.AmbientGlowDrawable prev) {
+                        prev.stop();
+                    }
+                    float cornerPx = TypedValue.applyDimension(
+                            TypedValue.COMPLEX_UNIT_DIP, 20f, getResources().getDisplayMetrics());
+                    com.ekodomo.urlchecker.utilities.AmbientGlowDrawable mesh =
+                            new com.ekodomo.urlchecker.utilities.AmbientGlowDrawable(
+                                    AndroidSettings.GLOW_PALETTE_PREF(this).get(), true, animate, cornerPx);
+                    wrapper.setBackground(mesh);
+                    if (animate) mesh.start();
                 } else {
                     wrapper.setBackgroundResource(R.drawable.preview_glass_backdrop);
                 }
