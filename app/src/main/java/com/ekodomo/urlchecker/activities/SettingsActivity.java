@@ -148,10 +148,16 @@ public class SettingsActivity extends Activity {
                     wrapper.setBackground(mesh);
                     if (animate) mesh.start();
                 } else {
+                    if (wrapper.getBackground() instanceof com.ekodomo.urlchecker.utilities.AmbientGlowDrawable prev) {
+                        prev.stop();
+                    }
                     wrapper.setBackgroundResource(R.drawable.preview_glass_backdrop);
                 }
                 wrapper.setPadding(pad, pad, pad, pad);
             } else {
+                if (wrapper.getBackground() instanceof com.ekodomo.urlchecker.utilities.AmbientGlowDrawable prev) {
+                    prev.stop();
+                }
                 int bottomPad = getResources().getDimensionPixelSize(R.dimen.smallPadding);
                 wrapper.setBackground(null);
                 wrapper.setPadding(0, 0, 0, bottomPad);

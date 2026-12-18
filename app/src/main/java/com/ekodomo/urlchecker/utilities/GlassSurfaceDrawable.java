@@ -150,7 +150,7 @@ public final class GlassSurfaceDrawable extends Drawable {
         }
 
         // 5. Hairline optical edge highlight (fades cleanly on sides — never a harsh white box!)
-        if (strokeWidthPx > 0f) {
+        if (strokeWidthPx > 0f && w > strokeWidthPx && h > strokeWidthPx) {
             float half = strokeWidthPx * 0.5f;
             insetRectF.set(half, half, w - half, h - half);
             float rimR = Math.max(0f, r - half);
@@ -159,9 +159,11 @@ public final class GlassSurfaceDrawable extends Drawable {
             // Crisp micro inner depth shadow on outer sheets
             if (tier == Tier.SHEET && borderOnly) {
                 float sOff = strokeWidthPx * 1.15f;
-                insetRectF.set(sOff, sOff, w - sOff, h - sOff);
-                float shR = Math.max(0f, r - sOff);
-                canvas.drawRoundRect(insetRectF, shR, shR, innerShadowPaint);
+                if (w > sOff * 2f && h > sOff * 2f) {
+                    insetRectF.set(sOff, sOff, w - sOff, h - sOff);
+                    float shR = Math.max(0f, r - sOff);
+                    canvas.drawRoundRect(insetRectF, shR, shR, innerShadowPaint);
+                }
             }
         }
 
@@ -240,8 +242,9 @@ public final class GlassSurfaceDrawable extends Drawable {
 
             int bounceA = liquidLens ? 26 : 14;
             int bounceColor = chromaticGlow ? withAlpha(glowPrimary, bounceA) : Color.argb(bounceA, 255, 255, 255);
+            float bounceStartY = Math.max(0f, Math.min(h - 1f, h - Math.max(26f, h * 0.35f)));
             bottomBouncePaint.setShader(new LinearGradient(
-                    0f, Math.max(0f, h - Math.max(26f, h * 0.35f)), 0f, h,
+                    0f, bounceStartY, 0f, Math.max(1f, h),
                     new int[]{Color.TRANSPARENT, bounceColor},
                     new float[]{0f, 1f},
                     Shader.TileMode.CLAMP));
@@ -323,6 +326,10 @@ public final class GlassSurfaceDrawable extends Drawable {
     public void getOutline(Outline outline) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Rect b = getBounds();
+            if (b.isEmpty()) {
+                outline.setEmpty();
+                return;
+            }
             float r = Math.min(cornerRadiusPx, Math.min(b.width(), b.height()) * 0.5f);
             outline.setRoundRect(b, r);
         }

@@ -66,7 +66,10 @@ public interface AndroidUtils {
 
     /** Sets the background color (resource id) of a view using a rounded box drawable */
     static void setRoundedColor(int color, View view) {
-        setRawRoundedColor(view.getContext().getResources().getColor(color), view);
+        int resolved = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                ? view.getContext().getResources().getColor(color, view.getContext().getTheme())
+                : view.getContext().getResources().getColor(color);
+        setRawRoundedColor(resolved, view);
     }
 
     /** Sets the background color (raw color) of a view using a rounded/liquid pill drawable */

@@ -82,6 +82,10 @@ public final class DialogCustomization {
      */
     public static void applyActivityBackground(Activity activity) {
         if (activity == null || activity.getWindow() == null) return;
+        Drawable prev = activity.getWindow().getDecorView().getBackground();
+        if (prev instanceof AmbientGlowDrawable prevMesh) {
+            prevMesh.stop();
+        }
         if (AndroidSettings.isGlassGlowTheme(activity)) {
             boolean animate = Animations.ANIMATIONS(activity).get();
             AmbientGlowDrawable mesh = new AmbientGlowDrawable(
@@ -812,10 +816,13 @@ public final class DialogCustomization {
             context.getTheme().resolveAttribute(android.R.attr.colorBackground, value, true);
         }
         if (value.resourceId != 0) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                return context.getResources().getColor(value.resourceId, context.getTheme());
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    return context.getResources().getColor(value.resourceId, context.getTheme());
+                }
+                return context.getResources().getColor(value.resourceId);
+            } catch (Exception ignored) {
             }
-            return context.getResources().getColor(value.resourceId);
         }
         if (value.type >= TypedValue.TYPE_FIRST_INT && value.type <= TypedValue.TYPE_LAST_INT) {
             return value.data;
@@ -823,17 +830,20 @@ public final class DialogCustomization {
         return Color.parseColor(AndroidSettings.getDefaultOverallBgColor(context));
     }
 
-    private static int resolveThemeAccent(Context context) {
+    public static int resolveThemeAccent(Context context) {
         TypedValue value = new TypedValue();
         int attr = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
                 ? android.R.attr.colorAccent
                 : R.attr.colorAccent;
         if (context.getTheme().resolveAttribute(attr, value, true)) {
             if (value.resourceId != 0) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    return context.getResources().getColor(value.resourceId, context.getTheme());
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        return context.getResources().getColor(value.resourceId, context.getTheme());
+                    }
+                    return context.getResources().getColor(value.resourceId);
+                } catch (Exception ignored) {
                 }
-                return context.getResources().getColor(value.resourceId);
             }
             if (value.type >= TypedValue.TYPE_FIRST_INT && value.type <= TypedValue.TYPE_LAST_INT) {
                 return value.data;

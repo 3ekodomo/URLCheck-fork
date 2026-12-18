@@ -51,6 +51,7 @@ public final class AmbientGlowDrawable extends Drawable implements Animatable {
     };
 
     private final RectF clipRectF = new RectF();
+    private final android.graphics.Path clipPath = new android.graphics.Path();
     private float cornerRadiusPx = 0f;
 
     public AmbientGlowDrawable(AndroidSettings.GlowPalette palette, boolean previewMode) {
@@ -149,10 +150,11 @@ public final class AmbientGlowDrawable extends Drawable implements Animatable {
         canvas.save();
         canvas.translate(bounds.left, bounds.top);
         if (cornerRadiusPx > 0f) {
+            float r = Math.min(cornerRadiusPx, Math.min(w, h) * 0.5f);
             clipRectF.set(0f, 0f, w, h);
-            android.graphics.Path path = new android.graphics.Path();
-            path.addRoundRect(clipRectF, cornerRadiusPx, cornerRadiusPx, android.graphics.Path.Direction.CW);
-            canvas.clipPath(path);
+            clipPath.reset();
+            clipPath.addRoundRect(clipRectF, r, r, android.graphics.Path.Direction.CW);
+            canvas.clipPath(clipPath);
         }
 
         // Deep liquid obsidian base
@@ -216,6 +218,7 @@ public final class AmbientGlowDrawable extends Drawable implements Animatable {
         if (!animate || running) return;
         running = true;
         startTimeMs = SystemClock.uptimeMillis();
+        unscheduleSelf(frameTick);
         scheduleSelf(frameTick, startTimeMs + 50L);
     }
 

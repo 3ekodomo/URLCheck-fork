@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
             themeBadge.setText(themeLabel);
             int badgeColor = AndroidSettings.isGlassGlowTheme(this) || AndroidSettings.isIphoneGlassMode(this)
                     ? AndroidSettings.getGlowPrimaryColor(this)
-                    : getResources().getColor(R.color.app);
+                    : com.ekodomo.urlchecker.utilities.DialogCustomization.resolveThemeAccent(this);
             AndroidUtils.setRawRoundedColor(android.graphics.Color.argb(175,
                     android.graphics.Color.red(badgeColor),
                     android.graphics.Color.green(badgeColor),
